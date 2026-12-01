@@ -254,7 +254,7 @@ class AJAXManagerClient {
 						response.TOKEN = a.TOKEN;
 					}
 					else {
-						response.ERROR = this.setError(response.ERROR, "INVALID", 100);
+						response.ERROR = this.setError(response.ERROR, "INVALID1", 100);
 						response.ERRORS = true;
 					}
 				}
