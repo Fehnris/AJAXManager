@@ -254,7 +254,7 @@ class AJAXManagerClient {
 						response.TOKEN = a.TOKEN;
 					}
 					else {
-						response.ERROR = this.setError(response.ERROR, "INVALID1", 100);
+						response.ERROR = this.setError(response.ERROR, , 100);
 						response.ERRORS = true;
 					}
 				}
@@ -393,8 +393,8 @@ class AJAXManagerClient {
 		xmlhttp.onreadystatechange = function() {
 			if (this.readyState == 4) {
 				if(this.status == 200) {
-					var AJAX = self.validateResponse(this.responseText);
-					var TOKEN = AJAX.TOKEN;
+					let AJAX = self.validateResponse(this.responseText);
+					let TOKEN = AJAX.TOKEN;
 					delete AJAX.TOKEN;
 					if(self.peek() == tID) { var item = self.dequeue(); }
 					self.kLock = false;
@@ -407,7 +407,7 @@ class AJAXManagerClient {
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : AJAX.query }
 				}
 				else if(this.status = 404) {
-					var AJAX = self.constructReturnObject();
+					let AJAX = self.constructReturnObject();
 					AJAX.ERROR[0].LAYER = 100;
 					AJAX.ERROR[0].MESSAGE = "Could not find Page";
 					delete AJAX.TOKEN;

@@ -25,7 +25,49 @@ AJAXManager is being developed along side several repositories all designed to c
 
 AJAXWebComponents is currently in development.  The goal of this project is to design a set of website components that add functionality to existing HTML DOM elements with less code by creating reusable javascript objects that handle extra functionality internally.  An example of extra functions that this project aims to provide could be auto complete on input text fields with dynamically loadable data possibly through AJAX when the text field has a value entered into it.  Individual components will be designed as single objects that can be included as and when needed in a web project.
 
+#### Error handling
 
+Asynchronous applications have a lot of different things going on under the hood.  Designing a system that handles all aspects
+of a SPA (Single Page Application) including front end (A web page running in the browser), back end (API/Database on the 
+server), dealing with requesting data and waiting for a response (using XMLHttpRquest in this learning project) and handling the response on the back end, and handling whether a resource is even available.  Also handling authorisation to the API, Database, and DATA, makes for a fairly complex and layered system where errors can happen at different points of the whole systems operation.  Trying to create a system that is robust to problems and easy to troubleshoot and track down where a system like this is failing can be challenging.  This project has been a learning experience also with this aspect and efforts have been made to include features of error detection, handling and reporting for the various layers of the system.
 
-blah.
+1. Error handling system
 
+    The error handling system has been broken down into 3 key layers, Application, Network, API/Database.  In the event of an error
+    It can be possible to track down which layer of the asynchronous transaction the error occurred and what happened.  Below is a list of possible error codes (or successes) for the system during operation.
+
+    1.1. Application - (1.xxx.xxx. class errors)
+
+    possible class 1.xxx.xxx - textbox.js (or other component) <> client.js
+        - (incorrect references to API linked to textbox)
+
+    1.200.200 application received valid response and DATA
+    1.200.404 application received valid response but no DATA - check for errors
+    1.200.500 application received invalid response - API likely giving invalid response, check for errors
+    1.404.000 application can't find API resource - application misconfiguration
+
+    1.2. Network - (2.xxx.xxx. class errors)
+
+    possible class 2.xxx.xxx - client.js <> server.php
+        - (http errors for page not found, internal server error for page, unable to reach server, forbidden
+	      requests for files)
+	    - (if page success - response returned isn't valid or as expected)
+	    - (token problems - client not sending expected authorisation details leading to access denied to API)
+
+    2.200.200 request complete and response valid
+    2.200.401 request complete but authorisation details do not match requesting source
+    2.200.403 request complete but authorisation details missing
+    2.200.500 request complete but response not valid
+    2.404.000 page not found
+    2.500.000 internal server error with server.php
+    2.403.000 page forbidden (web server config for directory)
+
+    1.3. API/Database - (3.xxx.xxx. class errors)
+
+    possible class 3.xxx.xxx - server.php <> database
+	    - (authentication failure for database credentials, problem with query)
+
+    3.200.200 resource granted and query successful
+    3.200.403 resource granted but query not authorised
+    3.200.500 resource granted but query invalid
+    3.500.000 resource configuration problem - similar to 2.500.000 but server.php show errors enabled
