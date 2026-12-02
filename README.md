@@ -39,7 +39,7 @@ It can be possible to track down which layer of the asynchronous transaction the
 1. Application - (1.xxx.xxx. class errors)
 
     possible class 1.xxx.xxx - textbox.js (or other component) <> client.js
-        - (incorrect references to API linked to textbox)
+    1. (incorrect references to API linked to textbox/component)
 
     1.200.200 - application received valid response and DATA (Success)
 
@@ -50,10 +50,9 @@ It can be possible to track down which layer of the asynchronous transaction the
 2. Network - (2.xxx.xxx. class errors)
 
     possible class 2.xxx.xxx - client.js <> server.php
-        - (http errors for page not found, internal server error for page, unable to reach server, forbidden
-	      requests for files)
-	    - (if page success - response returned isn't valid or as expected)
-	    - (token problems - client not sending expected authorisation details leading to access denied to API)
+    1. (http errors for page not found, internal server error for page, unable to reach server, forbidden requests for files)
+	2. (if page success - response returned isn't valid or as expected)
+    3. (token problems - client not sending expected authorisation details leading to access denied to API)
 
     2.200.200 - request complete and response valid (Success)
 
@@ -67,7 +66,7 @@ It can be possible to track down which layer of the asynchronous transaction the
 3. API/Database - (3.xxx.xxx. class errors)
 
     possible class 3.xxx.xxx - server.php <> database
-	    - (authentication failure for database credentials, problem with query)
+	1. (authentication failure for database credentials, problem with query)
 
     3.200.200 - resource granted and query successful (Success)
 
