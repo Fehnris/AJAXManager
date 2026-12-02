@@ -40,10 +40,11 @@ It can be possible to track down which layer of the asynchronous transaction the
 
     possible class 1.xxx.xxx - textbox.js (or other component) <> client.js
     1. (incorrect references to API linked to textbox/component)
+    2. (invalid DATA passed back to textbox.js)
 
     1.200.200 - application received valid response and DATA (Success)
+    1.200.404 - application received valid response but no DATA (Soft Success - everything worked but query result empty)
 
-    1.200.404 - application received valid response but no DATA - check for errors
     1.200.500 - application received invalid response - API likely giving invalid response, check for errors
     1.404.000 - application can't find API resource - application misconfiguration
 
