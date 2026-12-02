@@ -41,10 +41,11 @@ It can be possible to track down which layer of the asynchronous transaction the
     possible class 1.xxx.xxx - textbox.js (or other component) <> client.js
         - (incorrect references to API linked to textbox)
 
-    1.200.200 application received valid response and DATA
-    1.200.404 application received valid response but no DATA - check for errors
-    1.200.500 application received invalid response - API likely giving invalid response, check for errors
-    1.404.000 application can't find API resource - application misconfiguration
+    1.200.200 - application received valid response and DATA (Success)
+
+    1.200.404 - application received valid response but no DATA - check for errors
+    1.200.500 - application received invalid response - API likely giving invalid response, check for errors
+    1.404.000 - application can't find API resource - application misconfiguration
 
 2. Network - (2.xxx.xxx. class errors)
 
@@ -54,20 +55,22 @@ It can be possible to track down which layer of the asynchronous transaction the
 	    - (if page success - response returned isn't valid or as expected)
 	    - (token problems - client not sending expected authorisation details leading to access denied to API)
 
-    2.200.200 request complete and response valid
-    2.200.401 request complete but authorisation details do not match requesting source
-    2.200.403 request complete but authorisation details missing
-    2.200.500 request complete but response not valid
-    2.404.000 page not found
-    2.500.000 internal server error with server.php
-    2.403.000 page forbidden (web server config for directory)
+    2.200.200 - request complete and response valid (Success)
+
+    2.200.401 - request complete but authorisation details do not match requesting source
+    2.200.403 - request complete but authorisation details missing
+    2.200.500 - request complete but response not valid
+    2.404.000 - page not found
+    2.500.000 - internal server error with server.php
+    2.403.000 - page forbidden (web server config for directory)
 
 3. API/Database - (3.xxx.xxx. class errors)
 
     possible class 3.xxx.xxx - server.php <> database
 	    - (authentication failure for database credentials, problem with query)
 
-    3.200.200 resource granted and query successful
-    3.200.403 resource granted but query not authorised
-    3.200.500 resource granted but query invalid
-    3.500.000 resource configuration problem - similar to 2.500.000 but server.php show errors enabled
+    3.200.200 - resource granted and query successful (Success)
+
+    3.200.403 - resource granted but query not authorised
+    3.200.500 - resource granted but query invalid
+    3.500.000 - resource configuration problem - similar to 2.500.000 but server.php show errors enabled
