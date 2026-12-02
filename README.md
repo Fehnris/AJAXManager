@@ -42,6 +42,7 @@ It can be possible to track down which layer of the asynchronous transaction the
     1. (incorrect references to API linked to textbox/component)
     2. (invalid DATA passed back to textbox.js)
 
+    ##### Codes
     1.200.200 - application received valid response and DATA (Success)
     1.200.404 - application received valid response but no DATA (Soft Success - everything worked but query result empty)
 
@@ -55,6 +56,7 @@ It can be possible to track down which layer of the asynchronous transaction the
 	2. (if page success - response returned isn't valid or as expected)
     3. (token problems - client not sending expected authorisation details leading to access denied to API)
 
+    ##### Codes
     2.200.200 - request complete and response valid (Success)
 
     2.200.401 - request complete but authorisation details do not match requesting source
@@ -69,6 +71,7 @@ It can be possible to track down which layer of the asynchronous transaction the
     possible class 3.xxx.xxx - server.php <> database
 	1. (authentication failure for database credentials, problem with query)
 
+    ##### Codes
     3.200.200 - resource granted and query successful (Success)
 
     3.200.403 - resource granted but query not authorised
