@@ -299,23 +299,23 @@ class AJAXManagerClient {
 					//alert("isValidReturn:" + isValidReturn);
 					if(isValidReturn) {
 						if(a.ERRORS == true) {
-							response.ERROR = this.setErrors(response.ERROR, a.ERROR);
+							response.CODE = a.CODE;
 						}
 						response.DATA.TYPE = a.DATA.TYPE;
 						response.DATA.VALUE = a.DATA.VALUE;
 						response.TOKEN = a.TOKEN;
 					}
 					else {
-						response.ERROR = this.setError(response.ERROR, , 100);
+						response.CODE = "933";
 						response.ERRORS = true;
 					}
 				}
 				else {
-					response.ERROR = this.setError(response.ERROR, "NOT OBJECT", 100);
+					response.CODE = "933";
 					response.ERRORS = true;
 				}
 			} catch (e) {
-				response.ERROR = this.setError(response.ERROR, "NOT JSON", 100);
+				response.CODE = "933";
 				response.ERRORS = true;
 			}
 		}
@@ -323,7 +323,7 @@ class AJAXManagerClient {
 	}
 	
 	validateReturnObject(returnObj) {
-		if(returnObj.ERROR == undefined) {
+		if(returnObj.CODE == undefined) {
 			//alert("ERROR");
 			return false;
 		}
@@ -341,6 +341,8 @@ class AJAXManagerClient {
 		}
 		return true;
 	}
+
+
 	
 	setErrors(errorObj, error) {
 		var errorLength = error.length;
