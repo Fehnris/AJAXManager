@@ -8,10 +8,54 @@ class AJAXManagerClient {
   		this.queue  = [];
   		this.offset = 0;
 		this.AJAXObjectRef = {};
+		this.initialiseStackTrace();
+		this.showStackTraceMessages = false;
+
+
 		//console.log("constructor ran");
 		//alert("constructor ran");
 	}
-	
+
+	initialiseStackTrace() {
+		this.stackTrace = [];
+		this.stackTrace[0] = [];
+		this.stackTrace[1] = [];
+		this.stackTrace[2] = [];
+		this.stackTrace[0][0] = "1.200.200 - application received valid response and DATA (Success)";
+		this.stackTrace[0][1] = "1.200.404 - application received valid response but no DATA (Soft Success - everything worked but query result empty)";
+		this.stackTrace[0][2] = "1.200.500 - application received invalid response - API likely giving invalid response, check for errors";
+		this.stackTrace[0][3] = "1.404.000 - application can't find API resource - application misconfiguration";
+		this.stackTrace[1][0] = "2.200.200 - request complete and response valid (Success)";
+		this.stackTrace[1][1] = "2.200.401 - request complete but authorisation details do not match requesting source";
+		this.stackTrace[1][2] = "2.200.403 - request complete but authorisation details missing";
+		this.stackTrace[1][3] = "2.200.500 - request complete but response not valid";
+		this.stackTrace[1][4] = "2.404.000 - API not found";
+		this.stackTrace[1][5] = "2.500.000 - internal server error with API PHP End Point";
+		this.stackTrace[1][6] = "2.403.000 - API PHP End Point forbidden (web server config for API access)";
+		this.stackTrace[1][7] = "2.401.000 - API PHP End Point unauthorised (web server config for API access)";
+		this.stackTrace[1][8] = "2.999.000 - A network error occurred or the request timed out";
+		this.stackTrace[2][0] = "3.200.200 - resource granted and query successful (Success)";
+		this.stackTrace[2][1] = "3.200.403 - resource granted but query not authorised";
+		this.stackTrace[2][2] = "3.200.500 - resource granted but query invalid";
+		this.stackTrace[2][3] = "3.500.000 - resource configuration problem - similar to 2.500.000 but API PHP End Point show errors enabled";
+		this.stackTrace[2][4] = "3.500.999 - Database authorisation failed";
+	}
+
+	getStackTraceMessages(code) {
+		let indexes = code.split('');
+		let messages = [];
+		for(let i = 0; i < indexes.length; i++) {
+			if(parseInt(indexes[i]) < 9) {
+				messages.push(this.stackTrace[i][parseInt(indexes[i])]);
+			}
+		}
+		return messages;
+	}
+
+	buildCode(code) {
+
+	}
+
 	getLength(){
     	return (this.queue.length - this.offset);
 	}
@@ -109,14 +153,22 @@ class AJAXManagerClient {
 			self.kLock = false;
 		});
 		xmlhttp.onreadystatechange = function() {
-			if (this.readyState == 4 && this.status == 200) {
-				
-				var AJAX = JSON.parse(this.responseText);
-				if(self.AJAXObjectRef[[textBoxID]][[e]]["postFormatting"] == undefined) {
-					self.AJAXObjectRef[[textBoxID]][[e]]["destinationID"] = AJAX.query;
-				}
-				else {
-					//self.AJAXObjectRef[[textBoxID]][[e]]["destinationID"] = call(self.AJAXObjectRef[[textBoxID]][[e]]["postFormatting"], AJAX);
+			if (this.readyState == 4) {
+				if (this.status >= 200 && this.status < 300) {
+					try {
+						let AJAX = JSON.parse(this.responseText);
+						if(self.AJAXObjectRef[[textBoxID]][[e]]["postFormatting"] == undefined) {
+							self.AJAXObjectRef[[textBoxID]][[e]]["destinationID"] = AJAX.query;
+						}
+						else {
+							//self.AJAXObjectRef[[textBoxID]][[e]]["destinationID"] = call(self.AJAXObjectRef[[textBoxID]][[e]]["postFormatting"], AJAX);
+						}
+					}
+					catch (e) {
+						console.error("Error parsing JSON response:", e);
+						return;
+					}
+					
 				}
 				self.k = AJAX.TOKEN;
 				if(self.peek() == tID) { var item = self.dequeue(); }
@@ -304,7 +356,7 @@ class AJAXManagerClient {
 	}
 	
 	constructReturnObject() {
-		var returnObj = { 'ERROR' : [],
+		var returnObj = { 'CODE' : "",
 						  'ERRORS' : false,
 						  'DATA' : { 'TYPE' : null, 'VALUE' : "NULL" },
 						  'TOKEN' : ""
@@ -379,12 +431,22 @@ class AJAXManagerClient {
 				return;
 			}*/
 		}
-		var xmlhttp = new XMLHttpRequest();
+		let xmlhttp = new XMLHttpRequest();
 		xmlhttp.addEventListener("error", function() {
-			var AJAX = self.constructReturnObject();
-			AJAX.ERROR[0].LAYER = 100;
-			AJAX.ERROR[0].MESSAGE = "Count not contact Server";
-			delete AJAX.TOKEN;
+			let AJAX = self.constructReturnObject();
+			AJAX.CODE = 989;
+			//AJAX.ERROR[0].MESSAGE = "Count not contact Server";
+			//delete AJAX.TOKEN;
+			callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : "Could not contact Server" }
+			self.k = "";
+			if(self.peek() == tID) { var item = self.dequeue(); }
+			self.kLock = false;
+		});
+		xmlhttp.addEventListener("timeout", function() {
+			let AJAX = self.constructReturnObject();
+			AJAX.CODE = 989;
+			//AJAX.ERROR[0].MESSAGE = "Count not contact Server";
+			//delete AJAX.TOKEN;
 			callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : "Could not contact Server" }
 			self.k = "";
 			if(self.peek() == tID) { var item = self.dequeue(); }
@@ -406,10 +468,36 @@ class AJAXManagerClient {
 					}
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : AJAX.query }
 				}
-				else if(this.status = 404) {
+				else if(this.status == 401) {
 					let AJAX = self.constructReturnObject();
-					AJAX.ERROR[0].LAYER = 100;
-					AJAX.ERROR[0].MESSAGE = "Could not find Page";
+					AJAX.CODE = 979;
+					delete AJAX.TOKEN;
+					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
+					self.k = "";
+					if(self.peek() == tID) { var item = self.dequeue(); }
+					self.kLock = false;
+				}
+				else if(this.status == 403) {
+					let AJAX = self.constructReturnObject();
+					AJAX.CODE = 969;
+					delete AJAX.TOKEN;
+					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
+					self.k = "";
+					if(self.peek() == tID) { var item = self.dequeue(); }
+					self.kLock = false;
+				}
+				else if(this.status == 404) {
+					let AJAX = self.constructReturnObject();
+					AJAX.CODE = 949;
+					delete AJAX.TOKEN;
+					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
+					self.k = "";
+					if(self.peek() == tID) { var item = self.dequeue(); }
+					self.kLock = false;
+				}
+				else if(this.status == 500) {
+					let AJAX = self.constructReturnObject();
+					AJAX.CODE = 959;
 					delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
 					self.k = "";

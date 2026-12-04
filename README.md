@@ -63,8 +63,8 @@ It can be possible to track down which layer of the asynchronous transaction the
     2.200.403 - request complete but authorisation details missing
     2.200.500 - request complete but response not valid
     2.404.000 - page not found
-    2.500.000 - internal server error with server.php
-    2.403.000 - page forbidden (web server config for directory)
+    2.500.000 - internal server error with API PHP End Point
+    2.403.000 - API PHP End Point forbidden (web server config for API access)
 
 3. API/Database - (3.xxx.xxx. class errors)
 
@@ -76,4 +76,4 @@ It can be possible to track down which layer of the asynchronous transaction the
 
     3.200.403 - resource granted but query not authorised
     3.200.500 - resource granted but query invalid
-    3.500.000 - resource configuration problem - similar to 2.500.000 but server.php show errors enabled
+    3.500.000 - resource configuration problem - similar to 2.500.000 but API PHP End Point show errors enabled

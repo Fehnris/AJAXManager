@@ -26,11 +26,14 @@ class AJAXManagerServer {
 	private $ERRORS;
 	private $af;
 	private $av;
+	private $stackTrace;
+	private $returnCode;
 	
 	public function __construct($DB_HOST, $DB_USER, $DB_PASSWORD,
 								$DB_NAME, $DB_TABLE_NAME,
 								$PAGE_NAME) {
 		
+		$this->initialiseStackTrace();
 		$this->DB_Credentials = array($DB_HOST, $DB_USER, $DB_PASSWORD, $DB_NAME);
 		$this->dbTableName = $DB_TABLE_NAME;
 		$this->idFieldName = "id";
@@ -45,6 +48,7 @@ class AJAXManagerServer {
 		$this->pageField = array($this->af=>"Auth_Page", $this->av=>$PAGE_NAME);
 		$this->ASK = "";
 		$this->ERROBJ = array();
+		$this->returnCode = "";
 		$this->ERRORS = false;
 		$this->ISKStoreName = "AMSIS";
 		$this->ASKStoreName = "AMSAS";
@@ -53,6 +57,30 @@ class AJAXManagerServer {
 		
 	}
 	
+	private function initialiseStackTrace() {
+		$this->stackTrace = array();
+		$this->stackTrace[0] = array();
+		$this->stackTrace[1] = array();
+		$this->stackTrace[2] = array();
+		$this->stackTrace[0][0] = "1.200.200 - application received valid response and DATA (Success)";
+		$this->stackTrace[0][1] = "1.200.404 - application received valid response but no DATA (Soft Success - everything worked but query result empty)";
+		$this->stackTrace[0][2] = "1.200.500 - application received invalid response - API likely giving invalid response, check for errors";
+		$this->stackTrace[0][3] = "1.404.000 - application can't find API resource - application misconfiguration";
+		$this->stackTrace[1][0] = "2.200.200 - request complete and response valid (Success)";
+		$this->stackTrace[1][1] = "2.200.401 - request complete but authorisation details do not match requesting source";
+		$this->stackTrace[1][2] = "2.200.403 - request complete but authorisation details missing";
+		$this->stackTrace[1][3] = "2.200.500 - request complete but response not valid";
+		$this->stackTrace[1][4] = "2.404.000 - API not found";
+		$this->stackTrace[1][5] = "2.500.000 - internal server error with API PHP End Point";
+		$this->stackTrace[1][6] = "2.403.000 - API PHP End Point forbidden (web server config for API access)";
+		$this->stackTrace[1][7] = "2.401.000 - API PHP End Point unauthorised (web server config for API access)";
+		$this->stackTrace[1][8] = "2.999.000 - A network error occurred or the request timed out";
+		$this->stackTrace[2][0] = "3.200.200 - resource granted and query successful (Success)";
+		$this->stackTrace[2][1] = "3.200.403 - resource granted but query not authorised";
+		$this->stackTrace[2][2] = "3.200.500 - resource granted but query invalid";
+		$this->stackTrace[2][3] = "3.500.000 - resource configuration problem - similar to 2.500.000 but API PHP End Point show errors enabled";
+		$this->stackTrace[2][4] = "3.500.999 - Database authorisation failed";
+	}
 	
 	public function Initialise() {
 		$visitorDetails = $this->get_Visitor_Vars();
@@ -103,33 +131,34 @@ class AJAXManagerServer {
 							//return "oggedy boogedy";
 							//return $this->DB_Credentials[0].$this->DB_Credentials[1].$this->DB_Credentials[2].$this->DB_Credentials[3];
 							$this->create_Auth_Record();
+							$this->setCode("909");
 						}
 						else {
-							$this->setError("Authentication failure.  Access to this resource has been blocked", 100);
+							$this->setCode("919");
 							//The Client that requested the ISK isn't the same as the one responding with the ISK.
 						}
 					}
 					else {
-						$this->setError("Authentication failure.  Access to this resource has been blocked", 100);
+						$this->setCode("919");
 						//Session IDs for creation of ISK and response of ISK don't match.  Fake request, different client used to respond.
 					}
 				}
 				else {
-					$this->setError("Authentication failure.  Access to this resource has been blocked", 100);
+					$this->setCode("919");
 					//The sent ISK can't be found in the Store.  The ISK is a fake request.
 				}
 			}
 			else {
-				$this->setError("Authentication failure.  Access to this resource has been blocked", 100);
+				$this->setCode("929");
 				//No auth cookie found corresponding to the cookie name sent.
 			}
 		}
 		else {
-			$this->setError("Authentication failure.  Access to this resource has been blocked", 100);
+			$this->setCode("929");
 			//Cookie name of auth cookie not sent.  Can't get ISK from cookie as ISK cookie name is not known.
 		}
 		$this->ASK = $firstASK;
-		return $this->Response("");
+		return $this->Response2("");
 	}
 	
 	public function Authenticate() {
@@ -169,29 +198,30 @@ class AJAXManagerServer {
 					if(!isset($dbObj[1])) {
 						$result = $dbObj[0]->query($query);
 						$this->close_DB_Link($dbObj);
+						$this->setCode("900");
 					}
 					else {
-						$this->setError("Authentication failure. - ", 100);
+						$this->setCode("934");
 						//The database connection failed.
 					}
 				}
 				else {
-					$this->setError("Authentication failure.  Access to this resource has been blocked", 100);
+					$this->setCode("929");
 					//The Client that requested the ISK isn't the same as the one responding with the ISK.
 				}
 			}
 			else {
-				$this->setError("Authentication failure.  Access to this resource has been blocked", 100);
+				$this->setCode("929");
 				//Session IDs for creation of ISK and response of ISK don't match.  Fake request, different client used to respond.
 			}
 		}
 		else {
-			$this->setError("Authentication failure.  Access to this resource has been blocked", 100);
+			$this->setCode("919");
 			//The sent ISK can't be found in the Store.  The ISK is a fake request.
 		}
 		}
 		else {
-			$this->setError("Authentication failure.  Access to this resource has been blocked", 100);
+			$this->setCode("929");
 			//Old ASK not sent.
 		}
 		$this->ASK = $newASK;
@@ -213,14 +243,30 @@ class AJAXManagerServer {
 		$returnObj->TOKEN = $this->ASK;
 		return json_encode($returnObj);
 	}
+
+	public function Response2($DATA_TO_SEND) {
+		$returnObj = $this->construct_Return_Object();
+		$ERRORS = $this->ERRORS;
+		$returnObj->CODE = $this->returnCode;
+		$returnObj->ERRORS = $ERRORS;
+		$returnObj->DATA->TYPE = gettype($DATA_TO_SEND);
+		$returnObj->DATA->VALUE = $DATA_TO_SEND;
+		$returnObj->TOKEN = $this->ASK;
+		return json_encode($returnObj);
+	}
 	
 	public function setError($ERR, $ERRCODE) {
 		$this->ERRORS = true;
 		$this->ERROBJ[count($this->ERROBJ)] = (object) array( "LAYER"=>$ERRCODE, "MESSAGE"=>$ERR );
 	}
+
+	public function setCode($CODE) {
+		//$this->ERRORS = true;
+		$this->returnCode = $CODE;
+	}
 	
 	private function construct_Return_Object() {
-		$returnObj = (object) array("ERROR"=> array(),
+		$returnObj = (object) array("CODE"=> "",
 									"ERRORS"=>false,
 								    "DATA"=> (object) array("TYPE"=>"Null", "VALUE"=>null),
 								    "TOKEN"=>"");
@@ -324,8 +370,6 @@ class AJAXManagerServer {
 		}
 		return $total;
 	}
-	
-	
 	
 	private function create_Auth_Record() {
 		$record = $this->check_For_Auth_Record();
