@@ -195,7 +195,7 @@ class AJAXManagerServer {
 					$query = $this->build_Update_Query($set, $where);
 					$dbObj = $this->create_DB_Link();
 		
-					if($dbObj[1] != "") {
+					if($dbObj[1] == "") {
 						$result = $dbObj[0]->query($query);
 						$this->close_DB_Link($dbObj);
 						$this->setCode("900");
