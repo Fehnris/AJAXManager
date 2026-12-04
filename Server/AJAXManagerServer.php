@@ -158,7 +158,7 @@ class AJAXManagerServer {
 			//Cookie name of auth cookie not sent.  Can't get ISK from cookie as ISK cookie name is not known.
 		}
 		$this->ASK = $firstASK;
-		return $this->Response2("");
+		return $this->Response("");
 	}
 	
 	public function Authenticate() {
