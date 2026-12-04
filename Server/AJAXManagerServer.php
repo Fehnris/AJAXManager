@@ -228,7 +228,7 @@ class AJAXManagerServer {
 		return $Authenticated;
 	}
 	
-	public function Response($DATA_TO_SEND) {
+	public function ResponseOld($DATA_TO_SEND) {
 		$returnObj = $this->construct_Return_Object();
 		$ERROR = array();
 		$ERRORS = $this->ERRORS;
@@ -244,7 +244,7 @@ class AJAXManagerServer {
 		return json_encode($returnObj);
 	}
 
-	public function Response2($DATA_TO_SEND) {
+	public function Response($DATA_TO_SEND) {
 		$returnObj = $this->construct_Return_Object();
 		$ERRORS = $this->ERRORS;
 		$returnObj->CODE = $this->returnCode;
