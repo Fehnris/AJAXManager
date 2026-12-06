@@ -167,7 +167,7 @@ class AJAXManagerClient {
 		let xmlhttp = new XMLHttpRequest();
 		xmlhttp.addEventListener("error", function() {
 			let AJAX = self.constructReturnObject();
-			AJAX.CODE = getStackTraceMessages("989");
+			AJAX.CODE = self.getStackTraceMessages("989");
 			AJAX.ERRORS = true;
 			callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : "Could not contact Server" }
 			self.k = "";
@@ -176,7 +176,7 @@ class AJAXManagerClient {
 		});
 		xmlhttp.addEventListener("timeout", function() {
 			let AJAX = self.constructReturnObject();
-			AJAX.CODE = getStackTraceMessages("989");
+			AJAX.CODE = self.getStackTraceMessages("989");
 			AJAX.ERRORS = true;
 			callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : "Could not contact Server" }
 			self.k = "";
@@ -201,7 +201,7 @@ class AJAXManagerClient {
 				}
 				else if(this.status == 401) {
 					let AJAX = self.constructReturnObject();
-					AJAX.CODE = getStackTraceMessages("979");
+					AJAX.CODE = self.getStackTraceMessages("979");
 					AJAX.ERRORS = true;
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
@@ -211,7 +211,7 @@ class AJAXManagerClient {
 				}
 				else if(this.status == 403) {
 					let AJAX = self.constructReturnObject();
-					AJAX.CODE = getStackTraceMessages("969");
+					AJAX.CODE = self.getStackTraceMessages("969");
 					AJAX.ERRORS = true;
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
@@ -221,7 +221,7 @@ class AJAXManagerClient {
 				}
 				else if(this.status == 404) {
 					let AJAX = self.constructReturnObject();
-					AJAX.CODE = getStackTraceMessages("949");
+					AJAX.CODE = self.getStackTraceMessages("949");
 					AJAX.ERRORS = true;
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
@@ -231,7 +231,7 @@ class AJAXManagerClient {
 				}
 				else if(this.status == 500) {
 					let AJAX = self.constructReturnObject();
-					AJAX.CODE = getStackTraceMessages("959");
+					AJAX.CODE = self.getStackTraceMessages("959");
 					AJAX.ERRORS = true;
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
@@ -261,22 +261,22 @@ class AJAXManagerClient {
 				if(a && typeof a === 'object' && a.constructor === Object) {
 					var isValidReturn = this.validateReturnObject(a);
 					if(isValidReturn) {
-						response.CODE = getStackTraceMessages(a.CODE);
+						response.CODE = this.getStackTraceMessages(a.CODE);
 						response.DATA.TYPE = a.DATA.TYPE;
 						response.DATA.VALUE = a.DATA.VALUE;
 						response.TOKEN = a.TOKEN;
 					}
 					else {
-						response.CODE = getStackTraceMessages("933");
+						response.CODE = this.getStackTraceMessages("933");
 						response.ERRORS = true;
 					}
 				}
 				else {
-					response.CODE = getStackTraceMessages("933");
+					response.CODE = this.getStackTraceMessages("933");
 					response.ERRORS = true;
 				}
 			} catch (e) {
-				response.CODE = getStackTraceMessages("933");
+				response.CODE = this.getStackTraceMessages("933");
 				response.ERRORS = true;
 			}
 		//}
