@@ -10,9 +10,9 @@ class AJAXManagerClient {
 
 	// Description:
 	// ============
-	// AJAXManagerClient is a class that manages the communication between the client and the API.
+	// AJAXManagerClient is a class that manages the communication between the browser and the API.
 	// It handles the queuing of requests, the sending of requests, and the processing of responses.
-	// It also handles the authorisation of the client with the API.
+	// It also handles the authorisation of the browser with the API.
 	
 	// Constructor method, initialises the class and sets up the queue and the authorisation token
 	constructor() {
@@ -77,7 +77,7 @@ class AJAXManagerClient {
 		return !this.successStates.includes(code);
 	}
 
-	// method to authorise the client with the API, this is used to ensure that the client has the correct
+	// method to authorise the browser with the API, this is used to ensure that the browser has the correct
 	// authorisation to access the API
 	Authorise(AJAXAuthURL, authObj) {
 		//alert(AJAXAuthURL + authObj);
@@ -85,7 +85,7 @@ class AJAXManagerClient {
 		this.sendAuth(AJAXAuthURL, authObj["CN"]);
 	}
 
-	// method to send the authorisation request to the API, this is used to ensure that the client has the correct
+	// method to send the authorisation request to the API, this is used to ensure that the browser has the correct
 	// authorisation to access the API
 	sendAuth(url, CookieName) {
 		//alert("In sendAuth");
