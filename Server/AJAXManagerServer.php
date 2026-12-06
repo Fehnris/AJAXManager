@@ -80,6 +80,7 @@ class AJAXManagerServer {
 		$this->stackTrace[2][2] = "3.200.500 - resource granted but query invalid";
 		$this->stackTrace[2][3] = "3.500.000 - resource configuration problem - similar to 2.500.000 but API PHP End Point show errors enabled";
 		$this->stackTrace[2][4] = "3.500.999 - Database authorisation failed";
+		$this->stackTrace[2][5] = "3.500.999 - resource not granted";
 	}
 	
 	public function Initialise() {
@@ -131,30 +132,30 @@ class AJAXManagerServer {
 							//return "oggedy boogedy";
 							//return $this->DB_Credentials[0].$this->DB_Credentials[1].$this->DB_Credentials[2].$this->DB_Credentials[3];
 							$this->create_Auth_Record();
-							$this->setCode("909");
+							$this->setCode("000");
 						}
 						else {
-							$this->setCode("919");
+							$this->setCode("215");
 							//The Client that requested the ISK isn't the same as the one responding with the ISK.
 						}
 					}
 					else {
-						$this->setCode("919");
+						$this->setCode("215");
 						//Session IDs for creation of ISK and response of ISK don't match.  Fake request, different client used to respond.
 					}
 				}
 				else {
-					$this->setCode("919");
+					$this->setCode("215");
 					//The sent ISK can't be found in the Store.  The ISK is a fake request.
 				}
 			}
 			else {
-				$this->setCode("929");
+				$this->setCode("225");
 				//No auth cookie found corresponding to the cookie name sent.
 			}
 		}
 		else {
-			$this->setCode("929");
+			$this->setCode("225");
 			//Cookie name of auth cookie not sent.  Can't get ISK from cookie as ISK cookie name is not known.
 		}
 		$this->ASK = $firstASK;
@@ -198,30 +199,30 @@ class AJAXManagerServer {
 					if($dbObj[1] == "") {
 						$result = $dbObj[0]->query($query);
 						$this->close_DB_Link($dbObj);
-						$this->setCode("900");
+						$this->setCode("000");
 					}
 					else {
-						$this->setCode("934");
+						$this->setCode("234");
 						//The database connection failed.
 					}
 				}
 				else {
-					$this->setCode("929");
+					$this->setCode("225");
 					//The Client that requested the ISK isn't the same as the one responding with the ISK.
 				}
 			}
 			else {
-				$this->setCode("929");
+				$this->setCode("225");
 				//Session IDs for creation of ISK and response of ISK don't match.  Fake request, different client used to respond.
 			}
 		}
 		else {
-			$this->setCode("919");
+			$this->setCode("215");
 			//The sent ISK can't be found in the Store.  The ISK is a fake request.
 		}
 		}
 		else {
-			$this->setCode("929");
+			$this->setCode("225");
 			//Old ASK not sent.
 		}
 		$this->ASK = $newASK;
