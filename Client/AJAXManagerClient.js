@@ -300,10 +300,10 @@ class AJAXManagerClient {
 			//alert("ERROR");
 			return false;
 		}
-		if(returnObj.ERRORS == undefined) {
+		/*if(returnObj.ERRORS == undefined) {
 			//alert("ERRORS");
 			return false;
-		}
+		}*/
 		if(returnObj.DATA.TYPE == undefined || returnObj.DATA.VALUE == undefined) {
 			//alert("DATA");
 			return false;

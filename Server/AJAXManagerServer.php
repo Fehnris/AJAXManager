@@ -247,9 +247,9 @@ class AJAXManagerServer {
 
 	public function Response($DATA_TO_SEND) {
 		$returnObj = $this->construct_Return_Object();
-		$ERRORS = $this->ERRORS;
+		//$ERRORS = $this->ERRORS;
 		$returnObj->CODE = $this->returnCode;
-		$returnObj->ERRORS = $ERRORS;
+		//$returnObj->ERRORS = $ERRORS;
 		$returnObj->DATA->TYPE = gettype($DATA_TO_SEND);
 		$returnObj->DATA->VALUE = $DATA_TO_SEND;
 		$returnObj->TOKEN = $this->ASK;
@@ -268,7 +268,6 @@ class AJAXManagerServer {
 	
 	private function construct_Return_Object() {
 		$returnObj = (object) array("CODE"=> "",
-									"ERRORS"=>false,
 								    "DATA"=> (object) array("TYPE"=>"Null", "VALUE"=>null),
 								    "TOKEN"=>"");
 		return $returnObj;
