@@ -73,8 +73,8 @@ class AJAXManagerClient {
 		this.successStates = ["000", "100"];
 	}
 
-	isSuccess(code) {
-		return this.successStates.includes(code);
+	isFailure(code) {
+		return !this.successStates.includes(code);
 	}
 
 	// method to authorise the client with the API, this is used to ensure that the client has the correct
@@ -177,7 +177,7 @@ class AJAXManagerClient {
 		xmlhttp.addEventListener("error", function() {
 			let AJAX = self.constructReturnObject();
 			AJAX.CODE = self.getStackTraceMessages("285");
-			AJAX.ERRORS = self.isSuccess("285");
+			AJAX.ERRORS = self.isFailure("285");
 			callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : "Could not contact Server" }
 			self.k = "";
 			if(self.peek() == tID) { var item = self.dequeue(); }
@@ -186,7 +186,7 @@ class AJAXManagerClient {
 		xmlhttp.addEventListener("timeout", function() {
 			let AJAX = self.constructReturnObject();
 			AJAX.CODE = self.getStackTraceMessages("285");
-			AJAX.ERRORS = self.isSuccess("285");
+			AJAX.ERRORS = self.isFailure("285");
 			callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : "Could not contact Server" }
 			self.k = "";
 			if(self.peek() == tID) { var item = self.dequeue(); }
@@ -211,7 +211,7 @@ class AJAXManagerClient {
 				else if(this.status == 401) {
 					let AJAX = self.constructReturnObject();
 					AJAX.CODE = self.getStackTraceMessages("275");
-					AJAX.ERRORS = self.isSuccess("275");
+					AJAX.ERRORS = self.isFailure("275");
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
 					self.k = "";
@@ -221,7 +221,7 @@ class AJAXManagerClient {
 				else if(this.status == 403) {
 					let AJAX = self.constructReturnObject();
 					AJAX.CODE = self.getStackTraceMessages("265");
-					AJAX.ERRORS = self.isSuccess("265");
+					AJAX.ERRORS = self.isFailure("265");
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
 					self.k = "";
@@ -231,7 +231,7 @@ class AJAXManagerClient {
 				else if(this.status == 404) {
 					let AJAX = self.constructReturnObject();
 					AJAX.CODE = self.getStackTraceMessages("245");
-					AJAX.ERRORS = self.isSuccess("245");
+					AJAX.ERRORS = self.isFailure("245");
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
 					self.k = "";
@@ -241,7 +241,7 @@ class AJAXManagerClient {
 				else if(this.status == 500) {
 					let AJAX = self.constructReturnObject();
 					AJAX.CODE = self.getStackTraceMessages("259");
-					AJAX.ERRORS = self.isSuccess("259");
+					AJAX.ERRORS = self.isFailure("259");
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
 					self.k = "";
@@ -271,23 +271,23 @@ class AJAXManagerClient {
 					var isValidReturn = this.validateReturnObject(a);
 					if(isValidReturn) {
 						response.CODE = this.getStackTraceMessages(a.CODE);
-						response.ERRORS = this.isSuccess(a.CODE);
+						response.ERRORS = this.isFailure(a.CODE);
 						response.DATA.TYPE = a.DATA.TYPE;
 						response.DATA.VALUE = a.DATA.VALUE;
 						response.TOKEN = a.TOKEN;
 					}
 					else {
 						response.CODE = this.getStackTraceMessages("233");
-						response.ERRORS = this.isSuccess("233");
+						response.ERRORS = this.isFailure("233");
 					}
 				}
 				else {
 					response.CODE = this.getStackTraceMessages("233");
-					response.ERRORS = this.isSuccess("233");
+					response.ERRORS = this.isFailure("233");
 				}
 			} catch (e) {
 				response.CODE = this.getStackTraceMessages("233");
-				response.ERRORS = this.isSuccess("233");
+				response.ERRORS = this.isFailure("233");
 			}
 		//}
 		return response;
