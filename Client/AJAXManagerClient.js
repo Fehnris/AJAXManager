@@ -250,6 +250,43 @@ class AJAXManagerClient {
 		}
 	}
 
+	validateResponse(json) {
+		//alert(json);
+		var response = this.constructReturnObject();
+		let a;
+		if(json !== null) {
+			try {
+				//alert("still inside try");
+				a = JSON.parse(json);
+				//alert("still inside try");
+				if(a && typeof a === 'object' && a.constructor === Object) {
+					var isValidReturn = this.validateReturnObject(a);
+					//alert("isValidReturn:" + isValidReturn);
+					if(isValidReturn) {
+						if(a.ERRORS == true) {
+							response.CODE = a.CODE;
+						}
+						response.DATA.TYPE = a.DATA.TYPE;
+						response.DATA.VALUE = a.DATA.VALUE;
+						response.TOKEN = a.TOKEN;
+					}
+					else {
+						response.CODE = "933";
+						response.ERRORS = true;
+					}
+				}
+				else {
+					response.CODE = "933";
+					response.ERRORS = true;
+				}
+			} catch (e) {
+				response.CODE = "933";
+				response.ERRORS = true;
+			}
+		}
+		return response;
+	}
+
 	// method that validates the response from the API, this is used to ensure that the response
 	// is valid and contains the expected data
 	validateReturnObject(returnObj) {
