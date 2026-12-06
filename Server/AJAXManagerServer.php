@@ -161,7 +161,7 @@ class AJAXManagerServer {
 		$this->ASK = $firstASK;
 		return $this->Response("");
 	}
-	
+	//
 	public function Authenticate() {
 		$Authenticated = false;
 		$newASK = "";
