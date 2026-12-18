@@ -79,15 +79,18 @@ class AJAXManagerClient {
 
 	// method to authorise the browser with the API, this is used to ensure that the browser has the correct
 	// authorisation to access the API
-	Authorise(AJAXAuthURL, authObj) {
+	Authorise(AJAXAuthURL, code) {
+		if(code !== '000') {
+			return;
+		}
 		//alert(AJAXAuthURL + authObj);
-		document.cookie = authObj["CN"] + "=" + authObj["CV"] + ";path=/";
-		this.sendAuth(AJAXAuthURL, authObj["CN"]);
+		//document.cookie = authObj["CN"] + "=" + authObj["CV"] + ";path=/";
+		this.sendAuth(AJAXAuthURL);
 	}
 
 	// method to send the authorisation request to the API, this is used to ensure that the browser has the correct
 	// authorisation to access the API
-	sendAuth(url, CookieName) {
+	sendAuth(url) {
 		//alert("In sendAuth");
 		const self = this;
 		const xmlhttp = new XMLHttpRequest();
@@ -95,11 +98,12 @@ class AJAXManagerClient {
 		xmlhttp.onreadystatechange = function() {
 			//alert("authorise status " + this.responseText);
 			if (this.readyState == 4 && this.status == 200) {
-				var AJAX = self.validateResponse(this.responseText);
-				self.k = AJAX.TOKEN;
+				let token = self.getResponseHeader('X-Auth-Token');
+				//var AJAX = self.validateResponse(this.responseText);
+				self.k = token;
 			}
 		};
-		xmlhttp.open("GET", encodeURI(url + "?t=" + CookieName), true);
+		xmlhttp.open("POST", url, true);
 		xmlhttp.send();
 	}
 
@@ -195,13 +199,14 @@ class AJAXManagerClient {
 		xmlhttp.onreadystatechange = function() {
 			if (this.readyState == 4) {
 				if(this.status == 200) {
+					let token = self.getResponseHeader('X-Auth-Token');
 					let AJAX = self.validateResponse(this.responseText);
-					let TOKEN = AJAX.TOKEN;
+					//let TOKEN = AJAX.TOKEN;
 					delete AJAX.TOKEN;
 					if(self.peek() == tID) { var item = self.dequeue(); }
 					self.kLock = false;
-					if(AJAX.TOKEN !== "") {
-						self.k = TOKEN;
+					if(token !== "") {
+						self.k = token;
 					}
 					else {
 						self.k = "";
@@ -257,7 +262,8 @@ class AJAXManagerClient {
 		else if(searchParams["METHOD"] == "POST") {
 			xmlhttp.open("POST", searchParams["URL"], true);
 			xmlhttp.setRequestHeader("Content-type","application/x-www-form-urlencoded");
-			xmlhttp.send("k=" + encodeURIComponent(self.k) + str);
+			xmlhttp.setRequestHeader("X-Auth-Token","'" + self.k + "'");
+			xmlhttp.send(str);
 		}
 	}
 

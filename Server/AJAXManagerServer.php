@@ -28,6 +28,7 @@ class AJAXManagerServer {
 	private $ASKStoreName;
 	private $ISKField;
 	private $ASKField;
+	private $initCookieNameField;
 	private $APIID;
 	private $ERROBJ;
 	private $ERRORS;
@@ -60,6 +61,7 @@ class AJAXManagerServer {
 		$this->ISKPagesDBIDField = array($this->af=>"ISK_ID", $this->av=>0);
 		$this->ISKField = array($this->af=>"ISK_Value", $this->av=>"");
 		$this->ASKField = array($this->af=>"ASK_Value", $this->av=>"");
+		$this->initCookieNameField = array($this->af=>"Init_Cookie_Name", $this->av=>"");
 		//$this->ERROBJ = array();
 		$this->returnCode = "";
 		$this->ERRORS = false;
@@ -111,8 +113,9 @@ class AJAXManagerServer {
 		$pageObj = $this->get_Page_DBID($pageName);
 
 		if(isset($pageObj['error'])) {
-			$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
-			return;
+			//$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
+			//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
+			return"'332'"
 		}
 
 		// Set variable to store Page database record id.
@@ -127,17 +130,21 @@ class AJAXManagerServer {
 		// Create new database record for Initialisation
 		$ISKResult = $this->create_ISK_Record();
 		if(isset($ISKResult['error'])) {
-			$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
-			return;
+			//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
+			//$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
+			return"'332'";
 		}
 
 		// Set variable to store new database record id of created ISK record.
 		// Store the new ISK and properties in the session ISK store.
 		// Set headers to send the new ISK and status code to the visitor.
 		$ISKProperties[$this->ISKPagesDBIDField[$this->af]] = $ISKResult;
+		
 		$_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]] = $ISKProperties;
-		$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "000");
-
+		//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "000");
+		
+		$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
+		return"'000'"
 	}
 
 	// private method to create a new Initialisation Token and Token Properties
@@ -150,6 +157,8 @@ class AJAXManagerServer {
 		$this->initialisationTokenField[$this->av] = $this->get_Random_Token();
 		$this->dateCreatedField[$this->av] = $this->get_Index_Date();
 		$this->expiryDateTimeField[$this->av] = $this->get_Index_Date();
+		//$this->initCookieNameField[$this->av] = base64_encode($this->sessionField[$this->av].
+															  //$this->initialisationTokenField[$this->av]);
 
 		$ISKProperties = array($this->sessionField[$this->af]=>$this->sessionField[$this->av],
 							$this->visitorDetailsField[$this->af]=>$this->visitorDetailsField[$this->av],
@@ -158,6 +167,7 @@ class AJAXManagerServer {
 							$this->dateCreatedField[$this->af]=>$this->dateCreatedField[$this->av],
 							$this->pageDBIDField[$this->af]=>$this->pageDBIDField[$this->av],
 							$this->expiryDateTimeField[$this->af]=>$this->expiryDateTimeField[$this->av]);
+							//$this->initCookieNameField[$this->af]=>$this->initCookieNameField[$this->av]);
 		
 		foreach ($ISKProperties as $value) {
     		$ISKString .= $value.":";
@@ -219,7 +229,8 @@ class AJAXManagerServer {
 	// token to be sent back to the visitor for use in future asynchronous transactions.
 	public function Authorise() {
 		
-		$this->ISKField[$this->av] = $_SERVER['HTTP_X_INIT_Token'] ?? "";
+		$this->ISKField[$this->av] = $_COOKIE['X-Init-Token'] ?? "";
+		$this->unset_Init_Cookies('X-Init-Token');
 		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars();
 		$ISKProperties = $_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]] ?? false;
 
@@ -295,6 +306,29 @@ class AJAXManagerServer {
 		$this->setCode($code);
 		header($authType.': '.$token);
 		header('Code: '.$this->returnCode);
+	}
+
+	private function set_Init_Cookies(string $cookieTokenName, string $initToken, string $code) {
+		$this->setCode($code);
+		// Set Init Cookie
+		setcookie($cookieTokenName, $initToken, [
+    		'expires'  => time() + 3600, // Expires in 1 hour
+    		'path'     => '/',           // Available across the entire domain
+    		'secure'   => true,          // Only send over HTTPS (set to false for local HTTP testing)
+    		'httponly' => true,          // Blocks JavaScript from accessing it via document.cookie
+    		'samesite' => 'Lax'          // Protects against CSRF attacks
+		]);
+	}
+
+	private function unset_Init_Cookies(string $cookieTokenName) {
+		unset($_COOKIE[$cookieTokenName]);
+		setcookie($cookieTokenName, '', [
+			'expires'  => time() - 3600, // Expires in 1 hour
+    		'path'     => '/',           // Available across the entire domain
+    		'secure'   => true,          // Only send over HTTPS (set to false for local HTTP testing)
+    		'httponly' => true,          // Blocks JavaScript from accessing it via document.cookie
+    		'samesite' => 'Lax'          // Protects against CSRF attacks
+		]);
 	}
 
 	private function initialise_ASK() : array {
