@@ -238,7 +238,7 @@ class AJAXManagerServer {
 		if(empty($this->ISKField[$this->av])) {
 			
 			// Set error code to show ISK missing
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225");
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225NoISK");
 			return $this->Response("");
 		}
 		
