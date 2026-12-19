@@ -93,13 +93,13 @@ class AJAXManagerClient {
 	sendAuth(url) {
 		//alert("In sendAuth");
 		const self = this;
-		const xmlhttp = new XMLHttpRequest();
-		xmlhttp.addEventListener("error", function() {});
-		xmlhttp.onreadystatechange = function() {
+		const xmlhttpInit = new XMLHttpRequest();
+		xmlhttpInit.addEventListener("error", function() {});
+		xmlhttpInit.onreadystatechange = function() {
 			//alert("authorise status " + this.responseText);
 			if (this.readyState == 4 && this.status == 200) {
-				const token = xmlhttp.getResponseHeader("X-Auth-Token");
-				let code = xmlhttp.getResponseHeader("Status-Code");
+				const token = xmlhttpInit.getResponseHeader("X-Auth-Token");
+				let code = xmlhttpInit.getResponseHeader("Status-Code");
 				let AJAX = self.validateResponse(this.responseText, code);
 				alert(token);
 				self.k = token;
@@ -264,7 +264,7 @@ class AJAXManagerClient {
 				}
 			}
 		};
-		alert(this.k);
+		//alert(this.k);
 		if(searchParams["METHOD"] == "GET") {
 			xmlhttp.open("GET", searchParams["URL"] + "?" + str, true);
 			xmlhttp.setRequestHeader("X-Auth-Token", this.k);
