@@ -392,7 +392,7 @@ class AJAXManagerServer {
 		
 		$authenticated = false;
 		$newASK = "";
-		$this->ASKField[$this->av] = $_SERVER['HTTP_X_Auth_Token'] ?? '';
+		$this->ASKField[$this->av] = $_SERVER['HTTP_X_AUTH_TOKEN'] ?? '';
 		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars();
 		
 		// Get the id for the API being accessed from the database record for the API.
