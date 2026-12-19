@@ -210,7 +210,7 @@ class AJAXManagerServer {
 									$this->sessionField[$this->af].", ".
 									$this->initialisationTokenField[$this->af].", ".
 									$this->visitorDetailsField[$this->af].
-									") VALUES (?,?,?,?,?,?,?)";
+									") VALUES (?,?,?,?,?,?,?,?)";
 
 		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
 		return $resultObj;
