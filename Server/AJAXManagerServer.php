@@ -115,7 +115,7 @@ class AJAXManagerServer {
 		if(isset($pageObj['error'])) {
 			//$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
 			//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
-			return"'332a'";
+			return "332";
 		}
 
 		// Set variable to store Page database record id.
@@ -132,7 +132,7 @@ class AJAXManagerServer {
 		if(isset($ISKResult['error'])) {
 			//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
 			//$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
-			return"'332b'".$ISKResult['error'];
+			return "332";
 		}
 
 		// Set variable to store new database record id of created ISK record.
@@ -144,7 +144,7 @@ class AJAXManagerServer {
 		//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "000");
 		
 		$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av], "000");
-		return"'000'";
+		return "000";
 	}
 
 	// private method to create a new Initialisation Token and Token Properties
@@ -288,7 +288,7 @@ class AJAXManagerServer {
 		// Create a new database Authorisation record.
 		$ASKResult = $this->create_ASK_Record();
 		if(isset($ASKResult['error'])) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332".$ASKResult['error']);
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332");
 			return $this->Response("");
 			// Database problem set error and return
 		}
