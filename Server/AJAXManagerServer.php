@@ -606,7 +606,7 @@ class AJAXManagerServer {
 
 	private function get_Page_DBID(string $pageName) : array {
 		
-		$params = array("chocolate");
+		$params = array($pageName);
 		$binds = "s";
 		$sql = "SELECT id FROM Pages WHERE Page_Name = ?";
 		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
@@ -658,7 +658,7 @@ class AJAXManagerServer {
 
 				$conn = $dbObj['dbLink'];
 				$stmt = $conn->prepare($sql);
-				$stmt->bind_param($binds, $params);
+				$stmt->bind_param($binds, ...$params);
 				$stmt->execute();
 				$queryObj['queryType'] = array_key_first($queryType);
 
