@@ -238,7 +238,7 @@ class AJAXManagerServer {
 		if(empty($this->ISKField[$this->av])) {
 			
 			// Set error code to show ISK missing
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225NoISK");
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225");
 			return $this->Response("");
 		}
 		
@@ -404,7 +404,7 @@ class AJAXManagerServer {
 		$this->APIDBIDField[$this->av] = $APIObj['result'];
 
 		if(empty($this->ASKField[$this->av])) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225");
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225".$this->ASKField[$this->av]);
 			//No ASK received.
 			return $authenticated;
 		}
