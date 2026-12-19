@@ -152,7 +152,7 @@ class AJAXManagerServer {
 	// against new properties sent in future asynchronous transactions.
 	private function initialise_ISK() : array {
 
-		$ISKString = "";
+		//$ISKString = "";
 		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars();
 		$this->initialisationTokenField[$this->av] = $this->get_Random_Token();
 		$this->dateCreatedField[$this->av] = $this->get_Index_Date();
@@ -169,11 +169,12 @@ class AJAXManagerServer {
 							$this->expiryDateTimeField[$this->af]=>$this->expiryDateTimeField[$this->av]);
 							//$this->initCookieNameField[$this->af]=>$this->initCookieNameField[$this->av]);
 		
-		foreach ($ISKProperties as $key => $value) {
+		/*foreach ($ISKProperties as $key => $value) {
     		$ISKString .= $value.":";
-		}
+		}*/
 		
-		$ISK = bin2hex($ISKString);
+		$ISK = bin2hex(random_bytes(32));
+		//$ISK = bin2hex($ISKString);
 		return array("ISK"=>$ISK, "ISKProperties"=>$ISKProperties);
 
 	}
@@ -333,7 +334,7 @@ class AJAXManagerServer {
 
 	private function initialise_ASK() : array {
 		
-		$ASKString = "";
+		//$ASKString = "";
 		$this->dateCreatedField[$this->av] = $this->get_Index_Date();
 		$this->expiryDateTimeField[$this->av] = $this->get_Index_Date();
 		$this->authorisationTokenField[$this->av] = $this->get_Random_Token();
@@ -347,11 +348,12 @@ class AJAXManagerServer {
 							$this->dateCreatedField[$this->af]=>$this->dateCreatedField[$this->av],
 							$this->expiryDateTimeField[$this->af]=>$this->expiryDateTimeField[$this->av]);
 		
-		foreach ($ASKProperties as $value) {
+		/*foreach ($ASKProperties as $value) {
     		$ASKString .= $value.":";
-		}
+		}*/
 
-		$ASK = bin2hex($ASKString);
+		$ASK = bin2hex(random_bytes(32));
+		//$ASK = bin2hex($ASKString);
 		return array("ASK"=>$ASK, "ASKProperties"=>$ASKProperties);
 	}
 
@@ -441,7 +443,7 @@ class AJAXManagerServer {
 		}
 			
 		//The Session ID associated with the creation of the sent ASK matches the current session ID.
-		if($ASKProperties["VisitorDetails"] !== $this->visitorDetailsField[$this->av]) {
+		if($ASKProperties[$this->visitorDetailsField[$this->af]] !== $this->visitorDetailsField[$this->av]) {
 			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
 			//The requester of this sessions visitor details do not match the visitor details used
 			//to create the ASK received.  The user sending the ASK isn't the same as the visitor
