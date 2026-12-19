@@ -679,8 +679,10 @@ class AJAXManagerServer {
     		if ($output instanceof mysqli_result) {
         		$queryObj['result'] = $output->fetch_all(MYSQLI_ASSOC);
     		}
+			else {
+				$queryObj['result'] = $output;
+			}
 
-			$queryObj['result'] = $output;
 			return $queryObj;
 		}
 		//$queryObj['result'] = true; // Fallback for DDL queries (CREATE, DROP, etc.)
