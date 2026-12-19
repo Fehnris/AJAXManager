@@ -105,8 +105,8 @@ class AJAXManagerClient {
 				self.k = token;
 			}
 		};
-		xmlhttp.open("POST", url, true);
-		xmlhttp.send();
+		xmlhttpInit.open("POST", url, true);
+		xmlhttpInit.send();
 	}
 
 	// AJAX request pipe methods
