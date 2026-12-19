@@ -305,8 +305,8 @@ class AJAXManagerServer {
 
 	private function set_headers(string $authType, string $token, string $code) {
 		$this->setCode($code);
-		header("'".$authType."': '".$token."'");
-		header("'Status-Code': '".$this->returnCode."'");
+		header($authType.": ".$token);
+		header("Status-Code: ".$this->returnCode);
 	}
 
 	private function set_Init_Cookies(string $cookieTokenName, string $initToken, string $code) {
