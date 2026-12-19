@@ -119,7 +119,7 @@ class AJAXManagerServer {
 		}
 
 		// Set variable to store Page database record id.
-		$this->pageDBIDField[$this->av] = $pageObj['result'];
+		$this->pageDBIDField[$this->av] = $pageObj['result'][0]['id'];
 
 		// Create Initialisation Token and Token Properties to be
 		// stored in the session.
