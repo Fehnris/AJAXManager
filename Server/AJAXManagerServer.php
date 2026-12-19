@@ -288,7 +288,7 @@ class AJAXManagerServer {
 		// Create a new database Authorisation record.
 		$ASKResult = $this->create_ASK_Record();
 		if(isset($ASKResult['error'])) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332");
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332".$ASKResult['error']);
 			return $this->Response("");
 			// Database problem set error and return
 		}
