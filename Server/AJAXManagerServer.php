@@ -632,7 +632,9 @@ class AJAXManagerServer {
     		'SELECT'  => ['type' => 'method',   'name' => 'get_result'],
     		'SHOW'    => ['type' => 'method',   'name' => 'get_result'],
 		];
-			$queryType = $handlers[strtoupper(strtok(ltrim($sql), " \t\n\r("))] ?? null;
+			$name = strtoupper(strtok(ltrim($sql), " \t\n\r("));
+			$queryType = array('name'=>$name, 'handler'=>null);
+			$queryType['handler'] = $handlers[$name] ?? null;
 			return $queryType;
 	}
 
@@ -648,7 +650,7 @@ class AJAXManagerServer {
 			
 			$queryType = $this->get_Query_Type($sql);
 			
-			if(!isset($queryType)) {
+			if(!isset($queryType['handler'])) {
 				$queryObj['error'] = "No Query Type";
 				return $queryObj;
 			}
@@ -660,7 +662,7 @@ class AJAXManagerServer {
 				$stmt = $conn->prepare($sql);
 				$stmt->bind_param($binds, ...$params);
 				$stmt->execute();
-				$queryObj['queryType'] = array_key_first($queryType);
+				$queryObj['queryType'] = $queryType['name'];
 
 			} catch (mysqli_sql_exception $e) {
 				error_log($e->getMessage());
@@ -669,9 +671,9 @@ class AJAXManagerServer {
 			}
 			
 			// Dynamically call method or read property using curly braces
-    		$output = ($queryType['type'] === 'method')
-        		? $stmt->{$queryType['name']}()
-        		: $stmt->{$queryType['name']};
+    		$output = ($queryType['handler']['type'] === 'method')
+        		? $stmt->{$queryType['handler']['name']}()
+        		: $stmt->{$queryType['handler']['name']};
 
     		// If get_result() returned a mysqli_result object, fetch the rows
     		if ($output instanceof mysqli_result) {
