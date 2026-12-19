@@ -403,10 +403,10 @@ class AJAXManagerServer {
 			return $authenticated;
 		}
 
-		$this->APIDBIDField[$this->av] = $APIObj['result'];
+		$this->APIDBIDField[$this->av] = $APIObj['result'][0]['id'];
 
 		if(empty($this->ASKField[$this->av])) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225".$this->ASKField[$this->av]);
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225bum".$this->ASKField[$this->av]);
 			//No ASK received.
 			return $authenticated;
 		}
