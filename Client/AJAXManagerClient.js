@@ -266,13 +266,13 @@ class AJAXManagerClient {
 		};
 		if(searchParams["METHOD"] == "GET") {
 			xmlhttp.open("GET", searchParams["URL"] + "?" + str, true);
-			xmlhttp.setRequestHeader("X-Auth-Token", this.k);
+			xmlhttp.setRequestHeader("X-Auth-Token", self.k);
 			xmlhttp.send();
 		}
 		else if(searchParams["METHOD"] == "POST") {
 			xmlhttp.open("POST", searchParams["URL"], true);
 			xmlhttp.setRequestHeader("Content-type","application/x-www-form-urlencoded");
-			xmlhttp.setRequestHeader("X-Auth-Token", this.k);
+			xmlhttp.setRequestHeader("X-Auth-Token", self.k);
 			xmlhttp.send(str);
 		}
 	}
