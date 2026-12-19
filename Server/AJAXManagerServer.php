@@ -399,7 +399,7 @@ class AJAXManagerServer {
 		$APIObj = $this->get_API_DBID($APIName);
 		
 		if(isset($APIObj['error'])) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332");
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332".$APIObj['error']);
 			return $authenticated;
 		}
 
