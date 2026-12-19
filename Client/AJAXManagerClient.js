@@ -102,7 +102,7 @@ class AJAXManagerClient {
 				let code = xmlhttp.getResponseHeader('Status-Code');
 				let AJAX = self.validateResponse(this.responseText, code);
 				alert(token);
-				self.k = token;
+				this.k = token;
 			}
 		};
 		xmlhttp.open("POST", url, true);
@@ -207,8 +207,8 @@ class AJAXManagerClient {
 		xmlhttp.onreadystatechange = function() {
 			if (this.readyState == 4) {
 				if(this.status == 200) {
-					let token = this.getResponseHeader('X-Auth-Token');
-					let code = this.getResponseHeader('Status-Code');
+					let token = this.getResponseHeader("X-Auth-Token");
+					let code = this.getResponseHeader("Status-Code");
 					let AJAX = self.validateResponse(this.responseText, code);
 					//let TOKEN = AJAX.TOKEN;
 					//delete AJAX.TOKEN;
