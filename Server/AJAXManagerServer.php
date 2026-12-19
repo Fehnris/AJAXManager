@@ -608,7 +608,7 @@ class AJAXManagerServer {
 		
 		$params = array($pageName);
 		$binds = "s";
-		$sql = "SELECT id FROM Pages WHERE pageName = ?";
+		$sql = "SELECT id FROM Pages WHERE Page_Name = ?";
 		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
 		return $resultObj;
 	}
@@ -617,7 +617,7 @@ class AJAXManagerServer {
 		
 		$params = array($APIName);
 		$binds = "s";
-		$sql = "SELECT id FROM APIs WHERE APIName = ?";
+		$sql = "SELECT id FROM APIs WHERE API_Name = ?";
 		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
 		return $resultObj;
 	}
