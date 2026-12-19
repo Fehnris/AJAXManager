@@ -132,7 +132,7 @@ class AJAXManagerServer {
 		if(isset($ISKResult['error'])) {
 			//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
 			//$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
-			return"'332'";
+			return"'332b'";
 		}
 
 		// Set variable to store new database record id of created ISK record.
