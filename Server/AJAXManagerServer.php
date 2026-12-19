@@ -169,7 +169,7 @@ class AJAXManagerServer {
 							$this->expiryDateTimeField[$this->af]=>$this->expiryDateTimeField[$this->av]);
 							//$this->initCookieNameField[$this->af]=>$this->initCookieNameField[$this->av]);
 		
-		foreach ($ISKProperties as $value) {
+		foreach ($ISKProperties as $key => $value) {
     		$ISKString .= $value.":";
 		}
 		
