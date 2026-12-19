@@ -182,6 +182,7 @@ class AJAXManagerClient {
 				self.kLock = false;
 				return;
 			}*/
+			// testing
 		}
 		let xmlhttp = new XMLHttpRequest();
 		xmlhttp.addEventListener("error", function() {
