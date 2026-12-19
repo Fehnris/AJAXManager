@@ -138,7 +138,7 @@ class AJAXManagerServer {
 		// Set variable to store new database record id of created ISK record.
 		// Store the new ISK and properties in the session ISK store.
 		// Set headers to send the new ISK and status code to the visitor.
-		$ISKProperties[$this->ISKPagesDBIDField[$this->af]] = $ISKResult;
+		$ISKProperties[$this->ISKPagesDBIDField[$this->af]] = $ISKResult['result'];
 		
 		$_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]] = $ISKProperties;
 		//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "000");
