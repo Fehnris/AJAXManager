@@ -112,8 +112,8 @@ class AJAXManagerClient {
 	// AJAX request pipe methods
 	// main public method that AJAXWebComponents will call to send a request to the API
 	addToQueue(searchParams, callback, callbackObj) {
-		var self = this;
-		var tID = Math.floor(Math.random() * 65535);
+		let self = this;
+		let tID = Math.floor(Math.random() * 65535);
 		self.enqueue(tID);
 		self.kLockCheckAPI(tID, { 'function' : callback, 'object' : callbackObj }, searchParams, 0, self);
 	}
@@ -149,7 +149,7 @@ class AJAXManagerClient {
 	// in the order they were received
 	dequeue(){
     	if (this.queue.length == 0) return undefined;
-		var item = this.queue[this.offset];
+		let item = this.queue[this.offset];
     	if (++ this.offset * 2 >= this.queue.length){
 			this.queue  = this.queue.slice(this.offset);
 			this.offset = 0;
@@ -167,7 +167,7 @@ class AJAXManagerClient {
 	// and the queue is unlocked to process a new request, this is used to ensure that requests are processed
 	// in the order they were received
 	fetchDataAPI(tID, callback, searchParams, self) {
-		var str = "";
+		let str = "";
 		if (searchParams["QUERY"].length > 0) {
 			if(searchParams["METHOD"] == "GET") {
 				str = "q=" + encodeURIComponent(searchParams["QUERY"]);
@@ -192,7 +192,7 @@ class AJAXManagerClient {
 			AJAX.ERRORS = self.isFailure("285");
 			callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : "Could not contact Server" }
 			self.k = "";
-			if(self.peek() == tID) { var item = self.dequeue(); }
+			if(self.peek() == tID) { let item = self.dequeue(); }
 			self.kLock = false;
 		});
 		xmlhttp.addEventListener("timeout", function() {
@@ -201,7 +201,7 @@ class AJAXManagerClient {
 			AJAX.ERRORS = self.isFailure("285");
 			callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : "Could not contact Server" }
 			self.k = "";
-			if(self.peek() == tID) { var item = self.dequeue(); }
+			if(self.peek() == tID) { let item = self.dequeue(); }
 			self.kLock = false;
 		});
 		xmlhttp.onreadystatechange = function() {
@@ -212,7 +212,7 @@ class AJAXManagerClient {
 					let AJAX = self.validateResponse(this.responseText, code);
 					//let TOKEN = AJAX.TOKEN;
 					//delete AJAX.TOKEN;
-					if(self.peek() == tID) { var item = self.dequeue(); }
+					if(self.peek() == tID) { let item = self.dequeue(); }
 					self.kLock = false;
 					if(token !== "") {
 						self.k = token;
@@ -229,7 +229,7 @@ class AJAXManagerClient {
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
 					self.k = "";
-					if(self.peek() == tID) { var item = self.dequeue(); }
+					if(self.peek() == tID) { let item = self.dequeue(); }
 					self.kLock = false;
 				}
 				else if(this.status == 403) {
@@ -239,7 +239,7 @@ class AJAXManagerClient {
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
 					self.k = "";
-					if(self.peek() == tID) { var item = self.dequeue(); }
+					if(self.peek() == tID) { let item = self.dequeue(); }
 					self.kLock = false;
 				}
 				else if(this.status == 404) {
@@ -249,7 +249,7 @@ class AJAXManagerClient {
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
 					self.k = "";
-					if(self.peek() == tID) { var item = self.dequeue(); }
+					if(self.peek() == tID) {let item = self.dequeue(); }
 					self.kLock = false;
 				}
 				else if(this.status == 500) {
@@ -259,7 +259,7 @@ class AJAXManagerClient {
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
 					self.k = "";
-					if(self.peek() == tID) { var item = self.dequeue(); }
+					if(self.peek() == tID) {let item = self.dequeue(); }
 					self.kLock = false;
 				}
 			}
@@ -285,7 +285,7 @@ class AJAXManagerClient {
 			try {
 				a = JSON.parse(json);
 				if(a && typeof a === 'object' && a.constructor === Object) {
-					var isValidReturn = this.validateReturnObject(a);
+					let isValidReturn = this.validateReturnObject(a);
 					if(isValidReturn) {
 						response.CODE = this.getStackTraceMessages(code);
 						response.ERRORS = this.isFailure(code);
@@ -335,7 +335,7 @@ class AJAXManagerClient {
 	// method to declare an object to compare the response from the API to, this is used to ensure that the
 	// response contains the expected data
 	constructReturnObject() {
-		var returnObj = { 'CODE' : "",
+		let returnObj = { 'CODE' : "",
 						  'ERRORS' : false,
 						  'DATA' : { 'TYPE' : null, 'VALUE' : "NULL" },
 						  'TOKEN' : ""
@@ -344,7 +344,7 @@ class AJAXManagerClient {
 	}
 
 	isAlphaNumeric(str) {
-		var code, i, len;
+		let code, i, len;
 		for (i = 0, len = str.length; i < len; i++) {
 			code = str.charCodeAt(i);
 			if (!(code > 31 && code < 33) && 
