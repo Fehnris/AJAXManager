@@ -98,8 +98,8 @@ class AJAXManagerClient {
 		xmlhttp.onreadystatechange = function() {
 			//alert("authorise status " + this.responseText);
 			if (this.readyState == 4 && this.status == 200) {
-				let token = self.getResponseHeader('X-Auth-Token');
-				let code = self.getResponseHeader('X-Auth-Token');
+				let token = this.getResponseHeader('X-Auth-Token');
+				let code = this.getResponseHeader('X-Auth-Token');
 				let AJAX = self.validateResponse(this.responseText, code);
 				self.k = token;
 			}
@@ -206,8 +206,8 @@ class AJAXManagerClient {
 		xmlhttp.onreadystatechange = function() {
 			if (this.readyState == 4) {
 				if(this.status == 200) {
-					let token = self.getResponseHeader('X-Auth-Token');
-					let code = self.getResponseHeader('Status-Code');
+					let token = this.getResponseHeader('X-Auth-Token');
+					let code = this.getResponseHeader('Status-Code');
 					let AJAX = self.validateResponse(this.responseText, code);
 					//let TOKEN = AJAX.TOKEN;
 					//delete AJAX.TOKEN;
