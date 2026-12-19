@@ -486,8 +486,9 @@ class AJAXManagerServer {
 		$_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]] = $newASKProperties;
 
 		$authenticated = true;
-		$this->setCode("000");
-		header('ASK: ' . $this->ASKField[$this->av]);
+		//$this->setCode("000");
+		//header('ASK: ' . $this->ASKField[$this->av]);
+		$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "000");
 		//$this->ASK = $newASK;
 		return $authenticated;
 	}
