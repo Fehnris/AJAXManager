@@ -83,6 +83,7 @@ class AJAXManagerClient {
 		if(code !== '000') {
 			return;
 		}
+		alert('Inside Authorise');
 		//alert(AJAXAuthURL + authObj);
 		//document.cookie = authObj["CN"] + "=" + authObj["CV"] + ";path=/";
 		this.sendAuth(AJAXAuthURL);
