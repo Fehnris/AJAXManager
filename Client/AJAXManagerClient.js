@@ -80,7 +80,7 @@ class AJAXManagerClient {
 	// method to authorise the browser with the API, this is used to ensure that the browser has the correct
 	// authorisation to access the API
 	Authorise(AJAXAuthURL, code) {
-		if(code !== '000') {
+		if(code !== "000") {
 			return;
 		}
 		//alert(AJAXAuthURL + authObj);
