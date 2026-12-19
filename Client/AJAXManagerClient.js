@@ -206,7 +206,7 @@ class AJAXManagerClient {
 		});
 		xmlhttp.onreadystatechange = function() {
 			if (this.readyState == 4) {
-				if(this.status == 200) {
+				if(this.status >= 200 && this.status <= 299) {
 					let token = this.getResponseHeader("X-Auth-Token");
 					let code = this.getResponseHeader("Status-Code");
 					let AJAX = self.validateResponse(this.responseText, code);
@@ -222,44 +222,20 @@ class AJAXManagerClient {
 					}
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : "", 'error' : AJAX.query }
 				}
-				else if(this.status == 401) {
+				else {
+					let retcode = "999";
+					if(this.status == 401) { retcode = "275"; }
+					if(this.status == 403) { retcode = "265"; }
+					if(this.status == 404) { retcode = "245"; }
+					if(this.status == 500) { retcode = "259"; }
+
 					let AJAX = self.constructReturnObject();
-					AJAX.CODE = self.getStackTraceMessages("275");
-					AJAX.ERRORS = self.isFailure("275");
+					AJAX.CODE = self.getStackTraceMessages(retcode);
+					AJAX.ERRORS = self.isFailure(retcode);
 					//delete AJAX.TOKEN;
 					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
 					self.k = "";
 					if(self.peek() == tID) { let item = self.dequeue(); }
-					self.kLock = false;
-				}
-				else if(this.status == 403) {
-					let AJAX = self.constructReturnObject();
-					AJAX.CODE = self.getStackTraceMessages("265");
-					AJAX.ERRORS = self.isFailure("265");
-					//delete AJAX.TOKEN;
-					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
-					self.k = "";
-					if(self.peek() == tID) { let item = self.dequeue(); }
-					self.kLock = false;
-				}
-				else if(this.status == 404) {
-					let AJAX = self.constructReturnObject();
-					AJAX.CODE = self.getStackTraceMessages("245");
-					AJAX.ERRORS = self.isFailure("245");
-					//delete AJAX.TOKEN;
-					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
-					self.k = "";
-					if(self.peek() == tID) {let item = self.dequeue(); }
-					self.kLock = false;
-				}
-				else if(this.status == 500) {
-					let AJAX = self.constructReturnObject();
-					AJAX.CODE = self.getStackTraceMessages("259");
-					AJAX.ERRORS = self.isFailure("259");
-					//delete AJAX.TOKEN;
-					callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
-					self.k = "";
-					if(self.peek() == tID) {let item = self.dequeue(); }
 					self.kLock = false;
 				}
 			}
