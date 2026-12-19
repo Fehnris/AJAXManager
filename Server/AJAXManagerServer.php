@@ -376,7 +376,7 @@ class AJAXManagerServer {
 									$this->ISKPagesDBIDField[$this->af].", ".
 									$this->ASKField[$this->af].", ".
 									$this->dateCreatedField[$this->af].", ".
-									$this->expiryDateTimeField[$this->af].", ".
+									$this->expiryDateTimeField[$this->af].
 									") Values (?,?,?,?,?)";
 
 		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
