@@ -101,6 +101,7 @@ class AJAXManagerClient {
 				let token = this.getResponseHeader('X-Auth-Token');
 				let code = this.getResponseHeader('Status-Code');
 				let AJAX = self.validateResponse(this.responseText, code);
+				alert(token);
 				self.k = token;
 			}
 		};
@@ -184,7 +185,7 @@ class AJAXManagerClient {
 			}*/
 			// testing
 		}
-		let xmlhttp = new XMLHttpRequest();
+		const xmlhttp = new XMLHttpRequest();
 		xmlhttp.addEventListener("error", function() {
 			let AJAX = self.constructReturnObject();
 			AJAX.CODE = self.getStackTraceMessages("285");
