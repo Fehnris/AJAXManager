@@ -112,8 +112,8 @@ class AJAXManagerClient {
 	// AJAX request pipe methods
 	// main public method that AJAXWebComponents will call to send a request to the API
 	addToQueue(searchParams, callback, callbackObj) {
-		let self = this;
-		let tID = Math.floor(Math.random() * 65535);
+		const self = this;
+		const tID = Math.floor(Math.random() * 65535);
 		self.enqueue(tID);
 		self.kLockCheckAPI(tID, { 'function' : callback, 'object' : callbackObj }, searchParams, 0, self);
 	}
