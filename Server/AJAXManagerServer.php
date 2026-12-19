@@ -259,7 +259,7 @@ class AJAXManagerServer {
 		// the same as the current session.  If they are not the same the session
 		// has changed since ISK creation or the ISK is possibly stolen and
 		// sent from a different visitor.
-		if($ISKProperties["SessionID"] !== $this->sessionField[$this->av]) {
+		if($ISKProperties[$this->sessionField[$this->af]] !== $this->sessionField[$this->av]) {
 			
 			// Set error to show the visitor is not valid
 			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
