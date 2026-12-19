@@ -608,7 +608,7 @@ class AJAXManagerServer {
 		
 		$params = array($pageName);
 		$binds = "s";
-		$sql = "SELECT id FROM Pages WHERE Page_Name = ?";
+		$sql = "SELECT id FROM Pages WHERE PageName = ?";
 		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
 		return $resultObj;
 	}
@@ -645,16 +645,28 @@ class AJAXManagerServer {
 			return $queryObj;
 		}
 		else {
+			
 			$queryType = $this->get_Query_Type($sql);
+			
 			if(!isset($queryType)) {
 				$queryObj['error'] = "No Query Type";
 				return $queryObj;
 			}
-			$queryObj['queryType'] = array_key_first($queryType);
-			$conn = $dbObj['dbLink'];
-			$stmt = $conn->prepare($sql);
-			$stmt->bind_param($binds, $params);
-			$stmt->execute();
+			
+			try {
+				mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+				$conn = $dbObj['dbLink'];
+				$stmt = $conn->prepare($sql);
+				$stmt->bind_param($binds, $params);
+				$stmt->execute();
+				$queryObj['queryType'] = array_key_first($queryType);
+
+			} catch (mysqli_sql_exception $e) {
+				error_log($e->getMessage());
+				$queryObj['error'] = $e->getMessage();
+				return $queryObj;
+			}
 			
 			// Dynamically call method or read property using curly braces
     		$output = ($queryType['type'] === 'method')
