@@ -115,7 +115,7 @@ class AJAXManagerServer {
 		if(isset($pageObj['error'])) {
 			//$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
 			//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
-			return"'332'"
+			return"'332'";
 		}
 
 		// Set variable to store Page database record id.
@@ -143,8 +143,8 @@ class AJAXManagerServer {
 		$_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]] = $ISKProperties;
 		//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "000");
 		
-		$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
-		return"'000'"
+		$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av], "000");
+		return"'000'";
 	}
 
 	// private method to create a new Initialisation Token and Token Properties
@@ -304,8 +304,8 @@ class AJAXManagerServer {
 
 	private function set_headers(string $authType, string $token, string $code) {
 		$this->setCode($code);
-		header($authType.': '.$token);
-		header('Code: '.$this->returnCode);
+		header("'".$authType."': '".$token."'");
+		header("'Status-Code': '".$this->returnCode."'");
 	}
 
 	private function set_Init_Cookies(string $cookieTokenName, string $initToken, string $code) {
@@ -636,7 +636,7 @@ class AJAXManagerServer {
 			return $queryType;
 	}
 
-	private function run_Mysqli_Query(string $sql, array $params = [], string $binds): array {
+	private function run_Mysqli_Query(string $sql, array $params, string $binds): array {
     	
 		$dbObj = $this->create_DB_Link();
 		$queryObj = array("queryType"=>null, "result"=>null, "error"=>null);

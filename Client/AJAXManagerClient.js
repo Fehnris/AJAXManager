@@ -99,7 +99,8 @@ class AJAXManagerClient {
 			//alert("authorise status " + this.responseText);
 			if (this.readyState == 4 && this.status == 200) {
 				let token = self.getResponseHeader('X-Auth-Token');
-				//var AJAX = self.validateResponse(this.responseText);
+				let code = self.getResponseHeader('X-Auth-Token');
+				let AJAX = self.validateResponse(this.responseText, code);
 				self.k = token;
 			}
 		};
@@ -167,9 +168,14 @@ class AJAXManagerClient {
 	fetchDataAPI(tID, callback, searchParams, self) {
 		var str = "";
 		if (searchParams["QUERY"].length > 0) {
-			//if(self.isAlphaNumeric(searchParams["QUERY"])) {
-				str = "&q=" + encodeURIComponent(searchParams["QUERY"]);
-			//}
+			if(searchParams["METHOD"] == "GET") {
+				str = "q=" + encodeURIComponent(searchParams["QUERY"]);
+			}
+
+			if(searchParams["METHOD"] == "POST") {
+				const fields = new URLSearchParams( { q : searchParams["QUERY"] } );
+				str = fields.toString();
+			}
 			/*else {
 				callback["function"].call(callback["object"], "Invalid Search Criteria", true, searchParams["QUERY"]); //return { 'data' : "", 'error' : "Could not contact Server" }
 				if(self.peek() == tID) { var item = self.dequeue(); }
@@ -200,9 +206,10 @@ class AJAXManagerClient {
 			if (this.readyState == 4) {
 				if(this.status == 200) {
 					let token = self.getResponseHeader('X-Auth-Token');
-					let AJAX = self.validateResponse(this.responseText);
+					let code = self.getResponseHeader('Status-Code');
+					let AJAX = self.validateResponse(this.responseText, code);
 					//let TOKEN = AJAX.TOKEN;
-					delete AJAX.TOKEN;
+					//delete AJAX.TOKEN;
 					if(self.peek() == tID) { var item = self.dequeue(); }
 					self.kLock = false;
 					if(token !== "") {
@@ -256,19 +263,20 @@ class AJAXManagerClient {
 			}
 		};
 		if(searchParams["METHOD"] == "GET") {
-			xmlhttp.open("GET", searchParams["URL"] + "?k=" + encodeURIComponent(self.k) + str, true);
+			xmlhttp.open("GET", searchParams["URL"] + "?" + str, true);
+			xmlhttp.setRequestHeader("X-Auth-Token", self.k);
 			xmlhttp.send();
 		}
 		else if(searchParams["METHOD"] == "POST") {
 			xmlhttp.open("POST", searchParams["URL"], true);
 			xmlhttp.setRequestHeader("Content-type","application/x-www-form-urlencoded");
-			xmlhttp.setRequestHeader("X-Auth-Token","'" + self.k + "'");
+			xmlhttp.setRequestHeader("X-Auth-Token", self.k);
 			xmlhttp.send(str);
 		}
 	}
 
-	validateResponse(json) {
-		var response = this.constructReturnObject();
+	validateResponse(json, code) {
+		let response = this.constructReturnObject();
 		let a;
 		//if(json !== null) {
 			try {
@@ -276,8 +284,8 @@ class AJAXManagerClient {
 				if(a && typeof a === 'object' && a.constructor === Object) {
 					var isValidReturn = this.validateReturnObject(a);
 					if(isValidReturn) {
-						response.CODE = this.getStackTraceMessages(a.CODE);
-						response.ERRORS = this.isFailure(a.CODE);
+						response.CODE = this.getStackTraceMessages(code);
+						response.ERRORS = this.isFailure(code);
 						response.DATA.TYPE = a.DATA.TYPE;
 						response.DATA.VALUE = a.DATA.VALUE;
 						response.TOKEN = a.TOKEN;
