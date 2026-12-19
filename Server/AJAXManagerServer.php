@@ -115,7 +115,7 @@ class AJAXManagerServer {
 		if(isset($pageObj['error'])) {
 			//$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
 			//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
-			return"'332'";
+			return"'332a'";
 		}
 
 		// Set variable to store Page database record id.
