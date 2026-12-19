@@ -98,8 +98,8 @@ class AJAXManagerClient {
 		xmlhttp.onreadystatechange = function() {
 			//alert("authorise status " + this.responseText);
 			if (this.readyState == 4 && this.status == 200) {
-				const token = this.getResponseHeader('X-Auth-Token');
-				let code = this.getResponseHeader('Status-Code');
+				const token = xmlhttp.getResponseHeader('X-Auth-Token');
+				let code = xmlhttp.getResponseHeader('Status-Code');
 				let AJAX = self.validateResponse(this.responseText, code);
 				alert(token);
 				self.k = token;
