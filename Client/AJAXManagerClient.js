@@ -102,7 +102,7 @@ class AJAXManagerClient {
 				let code = xmlhttp.getResponseHeader("Status-Code");
 				let AJAX = self.validateResponse(this.responseText, code);
 				alert(token);
-				this.k = token;
+				self.k = token;
 			}
 		};
 		xmlhttp.open("POST", url, true);
@@ -266,13 +266,13 @@ class AJAXManagerClient {
 		};
 		if(searchParams["METHOD"] == "GET") {
 			xmlhttp.open("GET", searchParams["URL"] + "?" + str, true);
-			xmlhttp.setRequestHeader("X-Auth-Token", self.k);
+			xmlhttp.setRequestHeader("X-Auth-Token", k);
 			xmlhttp.send();
 		}
 		else if(searchParams["METHOD"] == "POST") {
 			xmlhttp.open("POST", searchParams["URL"], true);
 			xmlhttp.setRequestHeader("Content-type","application/x-www-form-urlencoded");
-			xmlhttp.setRequestHeader("X-Auth-Token", self.k);
+			xmlhttp.setRequestHeader("X-Auth-Token", k);
 			xmlhttp.send(str);
 		}
 	}
