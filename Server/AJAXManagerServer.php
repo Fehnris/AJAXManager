@@ -270,7 +270,7 @@ class AJAXManagerServer {
 		// the current visitor match the visitor details stored in the session
 		// ISK store for the received ISK.  If they don't match the visitor is
 		// different to the one that created the ISK.
-		if($ISKProperties[$this->visitorDetailsField[$this->av]] !== $this->visitorDetailsField[$this->av]) {
+		if($ISKProperties[$this->visitorDetailsField[$this->af]] !== $this->visitorDetailsField[$this->av]) {
 			
 			// Set error to show the visitor is not valid
 			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
