@@ -510,9 +510,7 @@ class AJAXManagerServer {
 	}
 	
 	private function construct_Return_Object() {
-		$returnObj = (object) array("CODE"=> "",
-								    "DATA"=> (object) array("TYPE"=>"Null", "VALUE"=>null),
-								    "TOKEN"=>"");
+		$returnObj = (object) array("DATA"=> (object) array("TYPE"=>"Null", "VALUE"=>null));
 		return $returnObj;
 	}
 	

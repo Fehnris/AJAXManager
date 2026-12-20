@@ -268,7 +268,7 @@ class AJAXManagerClient {
 						response.ERRORS = this.isFailure(code);
 						response.DATA.TYPE = a.DATA.TYPE;
 						response.DATA.VALUE = a.DATA.VALUE;
-						response.TOKEN = a.TOKEN;
+						//response.TOKEN = a.TOKEN;
 					}
 					else {
 						response.CODE = this.getStackTraceMessages("233");
@@ -290,10 +290,10 @@ class AJAXManagerClient {
 	// method that validates the response from the API, this is used to ensure that the response
 	// is valid and contains the expected data
 	validateReturnObject(returnObj) {
-		if(returnObj.CODE == undefined) {
+		/*if(returnObj.CODE == undefined) {
 			//alert("ERROR");
 			return false;
-		}
+		}*/
 		/*if(returnObj.ERRORS == undefined) {
 			//alert("ERRORS");
 			return false;
@@ -302,10 +302,10 @@ class AJAXManagerClient {
 			//alert("DATA");
 			return false;
 		}
-		if(returnObj.TOKEN == undefined) {
+		/*if(returnObj.TOKEN == undefined) {
 			//alert("TOKEN");
 			return false;
-		}
+		}*/
 		return true;
 	}
 	
