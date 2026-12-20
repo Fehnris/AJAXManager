@@ -519,7 +519,7 @@ class AJAXManagerServer {
 		
 		$params = array($pageName);
 		$binds = "s";
-		$sql = "SELECT id FROM Pages WHERE ".$this->Field[$this->af]." = ?";
+		$sql = "SELECT id FROM Pages WHERE ".$this->pageField[$this->af]." = ?";
 		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
 		return $resultObj;
 	}
