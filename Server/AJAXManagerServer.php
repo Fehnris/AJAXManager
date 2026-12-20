@@ -554,7 +554,7 @@ class AJAXManagerServer {
 		return $visitorDetails;
 	}
 
-	private function check_For_Auth_Record() {
+	/*private function check_For_Auth_Record() {
 		$id = 0;
 		//$FIELDS_TO_INCLUDE = array("id");
 		//$WHERE_CLAUSE = array();
@@ -585,7 +585,7 @@ class AJAXManagerServer {
 			$id = $result->fetch_assoc()['id'];
 		}
 		//return $total;
-	}
+	}*/
 
 	private function check_Page_API_Access() {
 		
