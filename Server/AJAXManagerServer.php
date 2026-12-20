@@ -496,11 +496,11 @@ class AJAXManagerServer {
 	public function Response($DATA_TO_SEND) : string {
 		$returnObj = $this->construct_Return_Object();
 		//$ERRORS = $this->ERRORS;
-		$returnObj->CODE = $this->returnCode;
+		//$returnObj->CODE = $this->returnCode;
 		//$returnObj->ERRORS = $ERRORS;
 		$returnObj->DATA->TYPE = gettype($DATA_TO_SEND);
 		$returnObj->DATA->VALUE = $DATA_TO_SEND;
-		$returnObj->TOKEN = $this->ASKField[$this->av];
+		//$returnObj->TOKEN = $this->ASKField[$this->av];
 		return json_encode($returnObj);
 	}
 
