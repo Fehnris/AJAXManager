@@ -102,7 +102,7 @@ class AJAXManagerClient {
 				const token = xmlhttpInit.getResponseHeader("X-Auth-Token");
 				let code = xmlhttpInit.getResponseHeader("Status-Code");
 				let AJAX = self.validateResponse(this.responseText, code);
-				alert(token);
+				//alert(token);
 				self.k = token;
 			}
 		};
