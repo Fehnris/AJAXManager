@@ -19,6 +19,7 @@ class AJAXManagerServer {
 	private array $visitorDetailsField;
 	private array $ISKField;
 	private array $ASKField;
+	private array $APIField;
 	private array $stackTrace;
 	private string $ISKStoreName;
 	private string $ASKStoreName;
@@ -32,8 +33,6 @@ class AJAXManagerServer {
 								string $PAGE_NAME) {
 		
 		$this->DB_Credentials = array($DB_HOST, $DB_USER, $DB_PASSWORD, $DB_NAME);
-		$this->dbTableName = $DB_TABLE_NAME;
-		$this->idFieldName = "id";
 		$this->af = "FIELD";
 		$this->av = "VALUE";
 		$this->authorisationTokenField = array($this->af=>"Authorisation_Token", $this->av=>"");
@@ -43,13 +42,12 @@ class AJAXManagerServer {
 		$this->visitorDetailsField = array($this->af=>"Visitor_Details", $this->av=>"");
 		$this->sessionField = array($this->af=>"Session_ID", $this->av=>session_id());
 		$this->pageField = array($this->af=>"Page_Name", $this->av=>"");
-		$this->APIField = array($this->af=>"Page_Name", $this->av=>"");
+		$this->APIField = array($this->af=>"API_Name", $this->av=>"");
 		$this->pageDBIDField = array($this->af=>"Page_ID", $this->av=>0);
 		$this->APIDBIDField = array($this->af=>"API_ID", $this->av=>0);
 		$this->ISKPagesDBIDField = array($this->af=>"ISK_ID", $this->av=>0);
 		$this->ISKField = array($this->af=>"ISK_Value", $this->av=>"");
 		$this->ASKField = array($this->af=>"ASK_Value", $this->av=>"");
-		$this->initCookieNameField = array($this->af=>"Init_Cookie_Name", $this->av=>"");
 		$this->returnCode = "";
 		$this->ISKStoreName = "AMSIS";
 		$this->ASKStoreName = "AMSAS";
@@ -443,7 +441,7 @@ class AJAXManagerServer {
 		return $authenticated;
 	}
 
-	public function Response($DATA_TO_SEND) : string {
+	public function Response(string $DATA_TO_SEND) : string {
 		$returnObj = $this->construct_Return_Object();
 		$returnObj->DATA->TYPE = gettype($DATA_TO_SEND);
 		$returnObj->DATA->VALUE = $DATA_TO_SEND;
@@ -521,7 +519,7 @@ class AJAXManagerServer {
 		
 		$params = array($pageName);
 		$binds = "s";
-		$sql = "SELECT id FROM Pages WHERE Page_Name = ?";
+		$sql = "SELECT id FROM Pages WHERE ".$this->Field[$this->af]." = ?";
 		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
 		return $resultObj;
 	}
@@ -530,7 +528,7 @@ class AJAXManagerServer {
 		
 		$params = array($APIName);
 		$binds = "s";
-		$sql = "SELECT id FROM APIs WHERE API_Name = ?";
+		$sql = "SELECT id FROM APIs WHERE ".$this->APIField[$this->af]." = ?";
 		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
 		return $resultObj;
 	}
@@ -598,96 +596,7 @@ class AJAXManagerServer {
 
 			return $queryObj;
 		}
-		//$queryObj['result'] = true; // Fallback for DDL queries (CREATE, DROP, etc.)
-		//return $queryObj;
 	}
-
-	/*private function create_Auth_Record() {
-		//$record = $this->check_For_Auth_Record();
-		//return $record;
-		if($record == 0) {
-			$query = "Insert Into ".$this->dbTableName." (".$this->idFieldName.", ".
-												   $this->sessionField[$this->af].", ".
-												   $this->initialisationTokenField[$this->af].", ".
-												   $this->pageField[$this->af].", ".
-												   $this->tokenField[$this->af].", ".
-												   $this->tokenHashField[$this->af].", ".
-												   $this->dateCreatedField[$this->af].", ".
-												   $this->visitorDetailsField[$this->af].") ".
-												   "VALUES (0, '".
-												   $this->sessionField[$this->av]."', ".
-												   $this->initialisationTokenField[$this->av].", '".
-												   $this->pageField[$this->av]."', ".
-												   $this->tokenField[$this->av].", '".
-												   $this->tokenHashField[$this->av]."', '".
-												   $this->dateCreatedField[$this->av]."', '".
-												   $this->visitorDetailsField[$this->av]."')";
-			$query = $this->build_Insert_Query();
-			$dbObj = $this->create_DB_Link();
-			if(!isset($dbObj['error'])) {
-				$result = $dbObj['dbLink']->query($query);
-				$this->close_DB_Link($dbObj['dbLink']);
-			}
-		}
-	}*/
-	
-	/*private function build_Select_Query($SELECT, $FIELDS_TO_INCLUDE, $WHERE_CLAUSE, $TABLE) {
-		//return $WHERE_CLAUSE;
-		$tbl = isset($TABLE) ? $TABLE : $this->dbTableName;
-		$query = $SELECT." ".implode(", ", $FIELDS_TO_INCLUDE)." From ".$tbl;
-		$where = array_fill(0, count($WHERE_CLAUSE), null);
-		$w = 0;
-		$sm = "";
-		while($w < count($WHERE_CLAUSE)) {
-			$where[$w] .= $WHERE_CLAUSE[$w][$this->af]." = ?";
-			$w ++;
-		}
-		$query .= isset($where) ? " where ".implode(" AND ", $where) : "";
-		return $query;
-	}*/
-	
-	/*private function build_Insert_Query() {
-		$query = "Insert Into ".$this->dbTableName." (".$this->idFieldName.", ".
-												   $this->sessionField[$this->af].", ".
-												   $this->initialisationTokenField[$this->af].", ".
-												   $this->pageField[$this->af].", ".
-												   $this->tokenField[$this->af].", ".
-												   $this->tokenHashField[$this->af].", ".
-												   $this->dateCreatedField[$this->af].", ".
-												   $this->visitorDetailsField[$this->af].") ".
-												   "VALUES (0, '".
-												   $this->sessionField[$this->av]."', ".
-												   $this->initialisationTokenField[$this->av].", '".
-												   $this->pageField[$this->av]."', ".
-												   $this->tokenField[$this->av].", '".
-												   $this->tokenHashField[$this->av]."', '".
-												   $this->dateCreatedField[$this->av]."', '".
-												   $this->visitorDetailsField[$this->av]."')";
-		//echo $query;
-		return $query;
-	}*/
-	
-	/*private function build_Update_Query(array $FIELDS_TO_UPDATE, array $WHERE_CLAUSE) : string {
-		$query = "Update ".$this->dbTableName;
-		$where = array();
-		$w = 0;
-		while($w < count($WHERE_CLAUSE)) {
-			$sm = is_numeric($WHERE_CLAUSE[$w][$this->av]) ? "" : "'";
-			$where[$w] = $WHERE_CLAUSE[$w][$this->af]." = ".$sm.$WHERE_CLAUSE[$w][$this->av].$sm;
-			$w ++;
-		}
-		$set = array();
-		$s = 0;
-		while($s < count($FIELDS_TO_UPDATE)) {
-			$sm = is_numeric($FIELDS_TO_UPDATE[$s][$this->av]) ? "" : "'";
-			$set[$s] = $FIELDS_TO_UPDATE[$s][$this->af]." = ".$sm.$FIELDS_TO_UPDATE[$s][$this->av].$sm;
-			$s ++;
-		}
-		$query .= isset($set) ? " set ".implode(", ", $set) : "";
-		$query .= isset($where) ? " where ".implode(" AND ", $where) : "";
-		//echo $query;
-		return $query;
-	}*/
 	
 	private function close_DB_Link(mysqli $dbObj) {
 		$dbObj->close();
