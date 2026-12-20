@@ -441,7 +441,7 @@ class AJAXManagerServer {
 		return $authenticated;
 	}
 
-	public function Response(string $DATA_TO_SEND) : string {
+	public function Response($DATA_TO_SEND) : string {
 		$returnObj = $this->construct_Return_Object();
 		$returnObj->DATA->TYPE = gettype($DATA_TO_SEND);
 		$returnObj->DATA->VALUE = $DATA_TO_SEND;
