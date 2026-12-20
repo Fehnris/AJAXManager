@@ -253,6 +253,16 @@ class AJAXManagerClient {
 			xmlhttp.setRequestHeader("X-Auth-Token", this.k);
 			xmlhttp.send(str);
 		}
+		else {
+			let AJAX = self.constructReturnObject();
+			AJAX.CODE = self.getStackTraceMessages("342");
+			AJAX.ERRORS = self.isFailure("342");
+			//delete AJAX.TOKEN;
+			callback["function"].call(callback["object"], AJAX, searchParams["QUERY"]); //return { 'data' : AJAX.query, 'error' : "" }
+			self.k = "";
+			if(self.peek() == tID) { let item = self.dequeue(); }
+			self.kLock = false;
+		}
 	}
 
 	validateResponse(json, code) {

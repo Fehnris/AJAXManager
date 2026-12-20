@@ -6,43 +6,31 @@
 
 class AJAXManagerServer {
 	
-	private $DB_Credentials;
-	private $DB_Error;
-	private $dbTableName;
-	private $whereClause;
-	private $sessionField;
-	private $pageField;
-	private $APIField;
-	private $tokenField;
-	private $tokenHashField;
-	private $initialisationTokenField;
-	private $authorisationTokenField;
-	private $dateCreatedField;
-	private $pageDBIDField;
-	private $APIDBIDField;
-	private $ISKPagesDBIDField;
-	private $expiryDateTimeField;
-	private $idFieldName;
-	private $visitorDetailsField;
-	private $ISKStoreName;
-	private $ASKStoreName;
-	private $ISKField;
-	private $ASKField;
-	private $initCookieNameField;
-	private $APIID;
-	private $ERROBJ;
-	private $ERRORS;
-	private $af;
-	private $av;
-	private $stackTrace;
-	private $returnCode;
+	private array $DB_Credentials;
+	private array $sessionField;
+	private array $pageField;
+	private array $initialisationTokenField;
+	private array $authorisationTokenField;
+	private array $dateCreatedField;
+	private array $pageDBIDField;
+	private array $APIDBIDField;
+	private array $ISKPagesDBIDField;
+	private array $expiryDateTimeField;
+	private array $visitorDetailsField;
+	private array $ISKField;
+	private array $ASKField;
+	private array $stackTrace;
+	private string $ISKStoreName;
+	private string $ASKStoreName;
+	private string $af;
+	private string $av;
+	private string $returnCode;
 	
 	// Class constructor.
-	public function __construct($DB_HOST, $DB_USER, $DB_PASSWORD,
-								$DB_NAME, $DB_TABLE_NAME,
-								$PAGE_NAME) {
+	public function __construct(string $DB_HOST, string $DB_USER, string $DB_PASSWORD,
+								string $DB_NAME, string $DB_TABLE_NAME,
+								string $PAGE_NAME) {
 		
-		$this->initialiseStackTrace();
 		$this->DB_Credentials = array($DB_HOST, $DB_USER, $DB_PASSWORD, $DB_NAME);
 		$this->dbTableName = $DB_TABLE_NAME;
 		$this->idFieldName = "id";
@@ -62,11 +50,10 @@ class AJAXManagerServer {
 		$this->ISKField = array($this->af=>"ISK_Value", $this->av=>"");
 		$this->ASKField = array($this->af=>"ASK_Value", $this->av=>"");
 		$this->initCookieNameField = array($this->af=>"Init_Cookie_Name", $this->av=>"");
-		//$this->ERROBJ = array();
 		$this->returnCode = "";
-		$this->ERRORS = false;
 		$this->ISKStoreName = "AMSIS";
 		$this->ASKStoreName = "AMSAS";
+		$this->initialiseStackTrace();
 		$this->initialise_ISK_Store();
 		$this->initialise_ASK_Store();
 		
@@ -113,9 +100,7 @@ class AJAXManagerServer {
 		$pageObj = $this->get_Page_DBID($pageName);
 
 		if(isset($pageObj['error'])) {
-			//$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
-			//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
-			return "'332a'";
+			return "'332'";
 		}
 
 		// Set variable to store Page database record id.
@@ -130,19 +115,14 @@ class AJAXManagerServer {
 		// Create new database record for Initialisation
 		$ISKResult = $this->create_ISK_Record();
 		if(isset($ISKResult['error'])) {
-			//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "332");
-			//$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av]);
-			return "'332b'";
+			return "'332'";
 		}
 
 		// Set variable to store new database record id of created ISK record.
 		// Store the new ISK and properties in the session ISK store.
-		// Set headers to send the new ISK and status code to the visitor.
+		// Set cookies to send the new ISK and status code to the visitor.
 		$ISKProperties[$this->ISKPagesDBIDField[$this->af]] = $ISKResult['result'];
-		
 		$_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]] = $ISKProperties;
-		//$this->set_headers('X-Init-Token', $this->ISKField[$this->av], "000");
-		
 		$this->set_Init_Cookies('X-Init-Token', $this->ISKField[$this->av], "000");
 		return "'000'";
 	}
@@ -152,13 +132,10 @@ class AJAXManagerServer {
 	// against new properties sent in future asynchronous transactions.
 	private function initialise_ISK() : array {
 
-		//$ISKString = "";
 		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars();
 		$this->initialisationTokenField[$this->av] = $this->get_Random_Token();
 		$this->dateCreatedField[$this->av] = $this->get_Index_Date();
 		$this->expiryDateTimeField[$this->av] = $this->get_Index_Date();
-		//$this->initCookieNameField[$this->av] = base64_encode($this->sessionField[$this->av].
-															  //$this->initialisationTokenField[$this->av]);
 
 		$ISKProperties = array($this->sessionField[$this->af]=>$this->sessionField[$this->av],
 							$this->visitorDetailsField[$this->af]=>$this->visitorDetailsField[$this->av],
@@ -167,14 +144,8 @@ class AJAXManagerServer {
 							$this->dateCreatedField[$this->af]=>$this->dateCreatedField[$this->av],
 							$this->pageDBIDField[$this->af]=>$this->pageDBIDField[$this->av],
 							$this->expiryDateTimeField[$this->af]=>$this->expiryDateTimeField[$this->av]);
-							//$this->initCookieNameField[$this->af]=>$this->initCookieNameField[$this->av]);
-		
-		/*foreach ($ISKProperties as $key => $value) {
-    		$ISKString .= $value.":";
-		}*/
 		
 		$ISK = bin2hex(random_bytes(32));
-		//$ISK = bin2hex($ISKString);
 		return array("ISK"=>$ISK, "ISKProperties"=>$ISKProperties);
 
 	}
@@ -334,7 +305,6 @@ class AJAXManagerServer {
 
 	private function initialise_ASK() : array {
 		
-		//$ASKString = "";
 		$this->dateCreatedField[$this->av] = $this->get_Index_Date();
 		$this->expiryDateTimeField[$this->av] = $this->get_Index_Date();
 		$this->authorisationTokenField[$this->av] = $this->get_Random_Token();
@@ -347,13 +317,8 @@ class AJAXManagerServer {
 							$this->authorisationTokenField[$this->af]=>$this->authorisationTokenField[$this->av],
 							$this->dateCreatedField[$this->af]=>$this->dateCreatedField[$this->av],
 							$this->expiryDateTimeField[$this->af]=>$this->expiryDateTimeField[$this->av]);
-		
-		/*foreach ($ASKProperties as $value) {
-    		$ASKString .= $value.":";
-		}*/
 
 		$ASK = bin2hex(random_bytes(32));
-		//$ASK = bin2hex($ASKString);
 		return array("ASK"=>$ASK, "ASKProperties"=>$ASKProperties);
 	}
 
@@ -391,7 +356,6 @@ class AJAXManagerServer {
 	public function Authenticate(string $APIName) {
 		
 		$authenticated = false;
-		$newASK = "";
 		$this->ASKField[$this->av] = $_SERVER['HTTP_X_AUTH_TOKEN'] ?? '';
 		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars();
 		
@@ -399,14 +363,14 @@ class AJAXManagerServer {
 		$APIObj = $this->get_API_DBID($APIName);
 		
 		if(isset($APIObj['error'])) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332".$APIObj['error']);
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332");
 			return $authenticated;
 		}
 
 		$this->APIDBIDField[$this->av] = $APIObj['result'][0]['id'];
 
 		if(empty($this->ASKField[$this->av])) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225bum".$this->ASKField[$this->av]);
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225");
 			//No ASK received.
 			return $authenticated;
 		}
@@ -425,16 +389,6 @@ class AJAXManagerServer {
 		$this->initialisationTokenField[$this->av] = $ISKProperties[$this->initialisationTokenField[$this->af]];
 		$this->pageDBIDField[$this->av] = $ISKProperties[$this->pageDBIDField[$this->af]];
 				
-		//$ASKProperties = $_SESSION[$this->ASKStoreName][$ASK];
-		// 12/08/2026 - update needed
-		// check the ISKASKs table for a record that matches the ISK.  This
-		// will confirm that the visitor and page sent match and that the
-		// page request hasnt expired (determined from the datetime created
-		// when the page was sent to the visitor).  Also check the ISK
-		// against ISKPages to see if the request has authorisation to access
-		// the API resource.  A new function needs creating for this.)
-				
-		//The ASK was found in the session store.
 		if($ASKProperties[$this->sessionField[$this->af]] !== $this->sessionField[$this->av]) {
 			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
 			//The current sessionID does not match the sessionID used to create the ASK that was received.
@@ -442,7 +396,6 @@ class AJAXManagerServer {
 			return $authenticated;
 		}
 			
-		//The Session ID associated with the creation of the sent ASK matches the current session ID.
 		if($ASKProperties[$this->visitorDetailsField[$this->af]] !== $this->visitorDetailsField[$this->av]) {
 			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
 			//The requester of this sessions visitor details do not match the visitor details used
@@ -481,31 +434,23 @@ class AJAXManagerServer {
 			//The database connection failed.
 		}
 
-
 		// Create a record in the session ASK store for the new ASK and properties.
 		$_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]] = $newASKProperties;
 
 		$authenticated = true;
-		//$this->setCode("000");
-		//header('ASK: ' . $this->ASKField[$this->av]);
 		$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "000");
-		//$this->ASK = $newASK;
+
 		return $authenticated;
 	}
 
 	public function Response($DATA_TO_SEND) : string {
 		$returnObj = $this->construct_Return_Object();
-		//$ERRORS = $this->ERRORS;
-		//$returnObj->CODE = $this->returnCode;
-		//$returnObj->ERRORS = $ERRORS;
 		$returnObj->DATA->TYPE = gettype($DATA_TO_SEND);
 		$returnObj->DATA->VALUE = $DATA_TO_SEND;
-		//$returnObj->TOKEN = $this->ASKField[$this->av];
 		return json_encode($returnObj);
 	}
 
 	public function setCode(string $CODE) {
-		//$this->ERRORS = true;
 		$this->returnCode = $CODE;
 	}
 	
@@ -553,39 +498,6 @@ class AJAXManagerServer {
 		$visitorDetails .= (isset($_SERVER['REMOTE_HOST']) ? $_SERVER['REMOTE_HOST'] : "No Details");
 		return $visitorDetails;
 	}
-
-	/*private function check_For_Auth_Record() {
-		$id = 0;
-		//$FIELDS_TO_INCLUDE = array("id");
-		//$WHERE_CLAUSE = array();
-		//$WHERE_CLAUSE[0] = $this->sessionField;
-		//$WHERE_CLAUSE[1] = $this->visitorDetailsField;
-		//$WHERE_CLAUSE[2] = $this->pageField;
-		//$WHERE_CLAUSE[3] = $this->initialisationTokenField;
-		//$WHERE_CLAUSE[4] = $this->dateCreatedField;
-		//$query = $this->build_Select_Query("SELECT", $FIELDS_TO_INCLUDE, $WHERE_CLAUSE, null);
-		//return $query;
-		$dbObj = $this->create_DB_Link();
-		if(!isset($dbObj['error'])) {
-			$query = "SELECT id FROM ".$this->dbTableName." WHERE ".
-						$this->sessionField[$this->af]." = ? AND ".
-						$this->visitorDetailsField[$this->af]." = ? AND ".
-						$this->pageField[$this->af]." = ? AND ".
-						$this->initialisationTokenField[$this->af]." = ? AND ".
-						$this->dateCreatedField[$this->af]." = ?";
-			$stmt = $dbObj['dbLink']->prepare($query);
-			$stmt->bind_param("sssis", $this->sessionField[$this->av], 
-									   $this->visitorDetailsField[$this->av], 
-									   $this->pageField[$this->av], 
-									   $this->initialisationTokenField[$this->av], 
-									   $this->dateCreatedField[$this->av]);
-			$stmt->execute();
-			$result = $stmt->get_result();
-			$this->close_DB_Link($dbObj['dbLink']);
-			$id = $result->fetch_assoc()['id'];
-		}
-		//return $total;
-	}*/
 
 	private function check_Page_API_Access() {
 		
