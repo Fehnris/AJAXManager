@@ -26,15 +26,31 @@ class AJAXManagerServer {
 	private string $af;
 	private string $av;
 	private string $returnCode;
+	private int $iskTTLSeconds = 3600; // 1 hour
+	private int $askTTLSeconds = 1800; // 30 minutes
 	
 	// Class constructor.
-	public function __construct(string $DB_HOST, string $DB_USER, string $DB_PASSWORD,
-								string $DB_NAME, string $DB_TABLE_NAME,
-								string $PAGE_NAME) {
-		
+	public function __construct(
+		string $DB_HOST, 
+		string $DB_USER, 
+		string $DB_PASSWORD,
+		string $DB_NAME, 
+		string $DB_TABLE_NAME,
+		string $PAGE_NAME
+	) {
+	
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
 		$this->DB_Credentials = array($DB_HOST, $DB_USER, $DB_PASSWORD, $DB_NAME);
+		
 		$this->af = "FIELD";
 		$this->av = "VALUE";
+		$this->returnCode = "";
+		$this->ISKStoreName = "AMSIS";
+		$this->ASKStoreName = "AMSAS";
+		
 		$this->authorisationTokenField = array($this->af=>"Authorisation_Token", $this->av=>"");
 		$this->dateCreatedField = array($this->af=>"Date_Created", $this->av=>"");
 		$this->expiryDateTimeField = array($this->af=>"Expiry_Date_Time", $this->av=>"");
@@ -48,9 +64,7 @@ class AJAXManagerServer {
 		$this->ISKPagesDBIDField = array($this->af=>"ISK_ID", $this->av=>0);
 		$this->ISKField = array($this->af=>"ISK_Value", $this->av=>"");
 		$this->ASKField = array($this->af=>"ASK_Value", $this->av=>"");
-		$this->returnCode = "";
-		$this->ISKStoreName = "AMSIS";
-		$this->ASKStoreName = "AMSAS";
+		
 		$this->initialiseStackTrace();
 		$this->initialise_ISK_Store();
 		$this->initialise_ASK_Store();
@@ -82,6 +96,146 @@ class AJAXManagerServer {
 		$this->stackTrace[2][3] = "3.500.000 - resource configuration problem - similar to 2.500.000 but API PHP End Point show errors enabled";
 		$this->stackTrace[2][4] = "3.500.999 - Database authorisation failed";
 		$this->stackTrace[2][5] = "3.500.999 - resource not granted";
+	}
+
+	// ####### Authorisation/Initialisation Token (ASK/ISK) session store methods. ########
+	private function initialise_ASK_Store() {
+		// Initialise session ASK store.
+		if(!isset($_SESSION[$this->ASKStoreName])) {
+			$_SESSION[$this->ASKStoreName] = array();
+		}
+	}
+
+	private function initialise_ISK_Store() {
+		// Initialise session ISK store.
+		if(!isset($_SESSION[$this->ISKStoreName])) {
+			$_SESSION[$this->ISKStoreName] = array();
+		}
+	}
+
+	// ######### Cookie and header management methods. #########
+	private function set_headers(string $authType, string $token, string $code) {
+		$this->setCode($code); // Set global to store current status code.
+		header($authType.": ".$token); // Set token header X-Init-Token or X-Auth-Token.
+		header("Status-Code: ".$this->returnCode); // Set status code header.
+	}
+
+	private function set_Init_Cookies(string $cookieTokenName, string $initToken, string $code) {
+		$this->setCode($code); // Set global to store current status code.
+		// Set Init Cookie
+		$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+		setcookie($cookieTokenName, $initToken, [
+    		'expires'  => time() + 300,  // Expires in 5 minutes
+    		'path'     => '/',           // Available across the entire domain
+    		'secure'   => $isHttps,      // Only send over HTTPS (set to false for local HTTP testing)
+    		'httponly' => true,          // Blocks JavaScript from accessing it via document.cookie
+    		'samesite' => 'Lax'          // Protects against CSRF attacks
+		]);
+	}
+
+	private function unset_Init_Cookies(string $cookieTokenName) {
+		unset($_COOKIE[$cookieTokenName]); // Remove X-Init-Token from server variable.
+		// Set cookie expiry to make client destroy X-Init-Token cookie for security.
+		$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+		setcookie($cookieTokenName, '', [
+			'expires'  => time() - 300,  // Expired 5 minutes ago
+    		'path'     => '/',           // Available across the entire domain
+    		'secure'   => $isHttps,      // Only send over HTTPS (set to false for local HTTP testing)
+    		'httponly' => true,          // Blocks JavaScript from accessing it via document.cookie
+    		'samesite' => 'Lax'          // Protects against CSRF attacks
+		]);
+	}
+
+	// ######## ISK and ASK object creation methods. ##########
+	private function initialise_ISK() : array {
+
+		$now = new DateTimeImmutable();
+		$expires = $now->modify("+{$this->iskTTLSeconds} seconds");
+
+		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars();
+		$this->initialisationTokenField[$this->av] = $this->get_Random_Token();
+		$this->dateCreatedField[$this->av] = $now;
+		$this->expiryDateTimeField[$this->av] = $expires->getTimestamp();
+		
+		$ISKProperties = array($this->sessionField[$this->af]=>$this->sessionField[$this->av],
+							$this->visitorDetailsField[$this->af]=>$this->visitorDetailsField[$this->av],
+							$this->pageField[$this->af]=>$this->pageField[$this->av],
+							$this->initialisationTokenField[$this->af]=>$this->initialisationTokenField[$this->av],
+							$this->dateCreatedField[$this->af]=>$this->dateCreatedField[$this->av],
+							$this->pageDBIDField[$this->af]=>$this->pageDBIDField[$this->av],
+							$this->expiryDateTimeField[$this->af]=>$this->expiryDateTimeField[$this->av]);
+		
+		$ISK = bin2hex(random_bytes(32));
+		return array("ISK"=>$ISK, "ISKProperties"=>$ISKProperties);
+
+	}
+
+	private function initialise_ASK() : array {
+
+		// Create date/time for creation and expiry of ASK.
+		$now = new DateTimeImmutable();
+		$expires = $now->modify("+{$this->askTTLSeconds} seconds");
+		
+		// Set globals to created date/times.
+		$this->dateCreatedField[$this->av] 		  = $now;
+		$this->expiryDateTimeField[$this->av] 	  = $expires->getTimestamp();
+		$this->authorisationTokenField[$this->av] = $this->get_Random_Token();
+		
+		// Create ASK properties store for later validation.
+		$ASKProperties = [
+			$this->ISKField[$this->af]				  =>$this->ISKField[$this->av],
+			$this->sessionField[$this->af]			  =>$this->sessionField[$this->av],
+			$this->visitorDetailsField[$this->af]	  =>$this->visitorDetailsField[$this->av],
+			$this->pageField[$this->af]				  =>$this->pageField[$this->av],
+			$this->initialisationTokenField[$this->af]=>$this->initialisationTokenField[$this->av],
+			$this->authorisationTokenField[$this->af] =>$this->authorisationTokenField[$this->av],
+			$this->dateCreatedField[$this->af]		  =>$this->dateCreatedField[$this->av],
+			$this->expiryDateTimeField[$this->af]	  =>$this->expiryDateTimeField[$this->av]
+		];
+
+		// Create new cryptographic ASK token and return ASK and properties.
+		$ASK = bin2hex(random_bytes(32));
+		return array("ASK"=>$ASK, "ASKProperties"=>$ASKProperties);
+	}
+
+	private function get_Random_Token() : int {
+		return mt_rand(1000000, 2000000);
+	}
+	
+	private function get_Visitor_Vars() {
+		$visitorDetails = "";
+		$visitorDetails .= (isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : "No Details");
+		$visitorDetails .= (isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : "No Details");
+		$visitorDetails .= (isset($_SERVER['REMOTE_HOST']) ? $_SERVER['REMOTE_HOST'] : "No Details");
+		return $visitorDetails;
+	}
+
+	// ########### http methods. ###########
+	public function Query(string $METHOD) : string {
+		if($METHOD == "GET" OR $METHOD == "") {
+			return $_REQUEST['q'];
+		}
+		elseif($METHOD == "POST") {
+			return $_POST['q'];
+		}
+		return "";
+	}
+
+	// ########### Return object management methods. ##########
+	public function Response($DATA_TO_SEND) : string {
+		$returnObj = $this->construct_Return_Object();
+		$returnObj->DATA->TYPE = gettype($DATA_TO_SEND);
+		$returnObj->DATA->VALUE = $DATA_TO_SEND;
+		return json_encode($returnObj);
+	}
+
+	public function setCode(string $CODE) {
+		$this->returnCode = $CODE;
+	}
+	
+	private function construct_Return_Object() {
+		$returnObj = (object) array("DATA"=> (object) array("TYPE"=>"Null", "VALUE"=>null));
+		return $returnObj;
 	}
 	
 	// #########################################################################
@@ -125,40 +279,228 @@ class AJAXManagerServer {
 		return "'000'";
 	}
 
-	// private method to create a new Initialisation Token and Token Properties
-	// associated with the Initialisation Token so properties can be verified
-	// against new properties sent in future asynchronous transactions.
-	private function initialise_ISK() : array {
-
-		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars();
-		$this->initialisationTokenField[$this->av] = $this->get_Random_Token();
-		$this->dateCreatedField[$this->av] = $this->get_Index_Date();
-		$this->expiryDateTimeField[$this->av] = $this->get_Index_Date();
-
-		$ISKProperties = array($this->sessionField[$this->af]=>$this->sessionField[$this->av],
-							$this->visitorDetailsField[$this->af]=>$this->visitorDetailsField[$this->av],
-							$this->pageField[$this->af]=>$this->pageField[$this->av],
-							$this->initialisationTokenField[$this->af]=>$this->initialisationTokenField[$this->av],
-							$this->dateCreatedField[$this->af]=>$this->dateCreatedField[$this->av],
-							$this->pageDBIDField[$this->af]=>$this->pageDBIDField[$this->av],
-							$this->expiryDateTimeField[$this->af]=>$this->expiryDateTimeField[$this->av]);
+	// ##################################################################################
+	// ##################### Authorisation section methods ##############################
+	// ## This section deals with receiving the second part of the initialisation #######
+	// ## handshake where a served page to a visitor responds back to allow the   #######
+	// ## completion of registering the visitor details with the Initialisation   #######
+	// ## Token.                                                                  #######
+	
+	// Public method to accept a call back to this web host with the initialisation token
+	// to complete the page/visitor/ISK registration.  Also create the first authorisation
+	// token to be sent back to the visitor for use in future asynchronous transactions.
+	public function Authorise() {
 		
-		$ISK = bin2hex(random_bytes(32));
-		return array("ISK"=>$ISK, "ISKProperties"=>$ISKProperties);
+		$this->ISKField[$this->av] 			  = $_COOKIE['X-Init-Token'] ?? ""; // Get ISK cookie.
+		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars(); // Get visitors details.
+		$this->unset_Init_Cookies('X-Init-Token'); // Clear ISK cookie for security.
 
-	}
-
-	// Initialise the session variable to store the Initialisation Tokens and
-	// corresponding Token Properties.  If the variable isn't already created
-	// it creates it.
-	private function initialise_ISK_Store() {
-		if(!isset($_SESSION[$this->ISKStoreName])) {
-			$_SESSION[$this->ISKStoreName] = array();
+		// Check if ISK was received in header
+		if(empty($this->ISKField[$this->av])) {
+			// No ISK received.
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225");
+			return $this->Response("");
 		}
+		
+		// Check if received ISK found in session store.
+		$ISKProperties = $_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]] ?? false;
+		if($ISKProperties === false) {
+			// ISK expired or fake.  Not found in store.
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
+			return $this->Response("");
+		}
+
+		// Enforce ISK expiration.  Flush from store if ISK expired.
+		if (isset($ISKProperties[$this->expiryDateTimeField[$this->af]]) 
+			&& time() > $ISKProperties[$this->expiryDateTimeField[$this->af]]) {
+			// ISK expired.  Flush and return error.
+			unset($_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]]);
+			$this->set_headers('X-Auth-Token', "", "215");
+			return $this->Response("");
+		}
+
+		// Check if current session is same as ISK creation session.
+		if($ISKProperties[$this->sessionField[$this->af]] !== $this->sessionField[$this->av]) {
+			// Sessions don't match.  ISK not belong to visitor.
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
+			return $this->Response("");
+		}
+			
+		// Check if visitor details are same as ISK creation visitor details.
+		if($ISKProperties[$this->visitorDetailsField[$this->af]] !== $this->visitorDetailsField[$this->av]) {
+			// Visitor details don't match.  ISK not belong to visitor.
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
+			return $this->Response("");
+		}
+		
+		//**** ISK validation complete.  Can move on to creating and issuing ASK ****
+
+		// Set globals from session stored variables.
+		$this->pageField[$this->av] 			   = $ISKProperties[$this->pageField[$this->af]];
+		$this->initialisationTokenField[$this->av] = $ISKProperties[$this->initialisationTokenField[$this->af]];
+		$this->ISKPagesDBIDField[$this->av] 	   = $ISKProperties[$this->ISKPagesDBIDField[$this->af]];
+		
+		$ASKObj = $this->initialise_ASK(); // Create ASK for next asynchronous transaction.
+		$this->ASKField[$this->av] = $ASKObj['ASK']; // Set global ASK to new ASK
+		$ASKProperties = $ASKObj['ASKProperties']; // Set variable to new ASK properties.
+
+		// Create database record for new ASK.
+		$ASKResult = $this->create_ASK_Record();
+		if(isset($ASKResult['error'])) {
+			// Database problem set and return error.
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332");
+			return $this->Response("");
+		}
+		// Create session record for new ASK and ASK properties.
+		$_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]] = $ASKProperties;
+		
+		// Set headers to send ASK and status code.
+		$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "000");
+		return $this->Response("");
+
 	}
 
-	// private method to create a new database record for the new Initialisation
-	// Token and a new page details being served to the current visitor.
+	//
+	public function Authenticate(string $APIName) {
+		
+		// Get ASK header and visitor details.
+		$this->ASKField[$this->av] 			  = $_SERVER['HTTP_X_AUTH_TOKEN'] ?? '';
+		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars();
+		
+		// Get the database id for the API.
+		$APIObj = $this->get_API_DBID($APIName);
+		if(isset($APIObj['error'])) {
+			// Database problem set and return error.
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332");
+			return false;
+		}
+		$this->APIDBIDField[$this->av] = (int)$APIObj['result'][0]['id'];
+
+		// Check if ASK received in header.
+		if(empty($this->ASKField[$this->av])) {
+			//No ASK received.
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225");
+			return false;
+		}
+		
+		// Get received ASK properties from store.
+		$ASKProperties = $_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]] ?? false;
+		if($ASKProperties == false) {
+			// ASK not found in session store.  Doesn't match sender or ASK already used.
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
+			return false;
+		}
+
+		// Check if current session matches the session used to create ASK.
+		if($ASKProperties[$this->sessionField[$this->af]] !== $this->sessionField[$this->av]) {
+			// Sessions don't match.  ASK not belong to visitor.
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
+			return false;
+		}
+		
+		// Check if visitor details match visitor details used to create ASK.
+		if($ASKProperties[$this->visitorDetailsField[$this->af]] !== $this->visitorDetailsField[$this->av]) {
+			// Visitor details don't match.  ASK not belong to visitor.
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
+			return false;
+		}
+
+		// Enforce ASK expiration. Flush if passed expiration.
+		if (isset($ASKProperties[$this->expiryDateTimeField[$this->af]])
+			&& time() > $ASKProperties[$this->expiryDateTimeField[$this->af]]) {
+			// ASK expired.  Flush from store and return error.
+			unset($_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]]);
+			$this->set_headers('X-Auth-Token', "", "215");
+			return false;
+		}
+
+		// Get parent ISK properties for ASK.
+		$this->ISKField[$this->av] = $ASKProperties[$this->ISKField[$this->af]];
+		$ISKProperties = $_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]] ?? false;
+		if ($ISKProperties === false) {
+			// Parent ISK not found in ISK store.
+			unset($_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]]);
+			$this->set_headers('X-Auth-Token', "", "215");
+			return false;
+		}
+
+		// Enforce parent ISK expiration.  Flush ISK and ASK if passed expiration.
+		if (isset($ISKProperties[$this->expiryDateTimeField[$this->af]]) 
+			&& time() > $ISKProperties[$this->expiryDateTimeField[$this->af]]) {
+			// Flush ISK and ASK from stores as parent ISK expired.
+			unset($_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]]);
+			unset($_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]]);
+			$this->set_headers('X-Auth-Token', "", "215");
+			return false;
+		}
+
+		// Get stored id for page that requested the creation of ISK.
+		$this->pageDBIDField[$this->av] 		   = $ISKProperties[$this->pageDBIDField[$this->af]];
+		// Check if original page linked to ISK can access API.
+		if(!$this->check_Page_API_Access()) {
+			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "221");
+			// ISK and page doesn't have permission to access API.
+			return false;
+		}
+
+		//**** ISK and ASK validation complete.  Can move on to creating and issuing ASK ****
+		
+		// Set globals from session stored variables.
+		$this->pageField[$this->av] 			   = $ASKProperties[$this->pageField[$this->af]];
+		$this->initialisationTokenField[$this->av] = $ISKProperties[$this->initialisationTokenField[$this->af]];
+							
+		// Consume old ASK and flush from store.
+		unset($_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]]);
+		
+		// Create a new ASK for next asynchronous transaction.
+		$ASKObj = $this->initialise_ASK();
+		$this->ASKField[$this->av] = $ASKObj['ASK'];
+		$newASKProperties = $ASKObj['ASKProperties'];
+		
+		// Create new database record for ASK.
+		$resultObj = $this->create_ASK_Record();
+		if(isset($resultObj['error'])) {
+			// Database error creating ASK.  Set and return error.
+			$this->setCode("234");
+			return false;
+		}
+
+		// Create record in session ASK store for new ASK and properties.
+		$_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]] = $newASKProperties;
+		// Set new ASK and Status Code headers with new token and code.
+		$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "000");
+
+		return true;
+	}
+
+	// ######## Sql construction methods section. #########
+	private function create_ASK_Record() : array {
+		
+		// Create params array.
+		$params = array(0,
+						$this->ISKPagesDBIDField[$this->av],
+						$this->ASKField[$this->av],
+						$this->dateCreatedField[$this->av],
+						$this->expiryDateTimeField[$this->av]
+						);
+		
+		// Create data binds.
+		$binds = "iisss";
+		
+		// Create sql statement to insert new ASK record.
+		$sql = "INSERT INTO ISKASKs (id, ".
+						$this->ISKPagesDBIDField[$this->af].", ".
+						$this->ASKField[$this->af].", ".
+						$this->dateCreatedField[$this->af].", ".
+						$this->expiryDateTimeField[$this->af].
+						") Values (?,?,?,?,?)";
+
+		// Run query to insert new ASK record.
+		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
+		return $resultObj;
+
+	}
+
 	private function create_ISK_Record() : array {
 		
 		$params = array(0,
@@ -185,316 +527,6 @@ class AJAXManagerServer {
 		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
 		return $resultObj;
 		
-	}
-
-	// ##################################################################################
-	// ##################### Authorisation section methods ##############################
-	// ## This section deals with receiving the second part of the initialisation #######
-	// ## handshake where a served page to a visitor responds back to allow the   #######
-	// ## completion of registering the visitor details with the Initialisation   #######
-	// ## Token.                                                                  #######
-	
-	// Public method to accept a call back to this web host with the initialisation token
-	// to complete the page/visitor/ISK registration.  Also create the first authorisation
-	// token to be sent back to the visitor for use in future asynchronous transactions.
-	public function Authorise() {
-		
-		$this->ISKField[$this->av] = $_COOKIE['X-Init-Token'] ?? "";
-		$this->unset_Init_Cookies('X-Init-Token');
-		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars();
-		$ISKProperties = $_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]] ?? false;
-
-		// Check if an ISK was sent in the header
-		if(empty($this->ISKField[$this->av])) {
-			
-			// Set error code to show ISK missing
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225");
-			return $this->Response("");
-		}
-		
-		// Check if the received ISK is currently stored in the session ISK store
-		if($ISKProperties == false) {
-			
-			// Set error to show the received ISK was not found in the store.
-			// It could be a fake ISK or the ISK might of expired.
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
-			return $this->Response("");
-		}
-
-		$this->pageField[$this->av] = $ISKProperties[$this->pageField[$this->af]];
-		$this->initialisationTokenField[$this->av] = $ISKProperties[$this->initialisationTokenField[$this->af]];
-		$this->ISKPagesDBIDField[$this->av] = $ISKProperties[$this->ISKPagesDBIDField[$this->af]];
-
-		// Check if the session stored in the ISK store for the received ISK is
-		// the same as the current session.  If they are not the same the session
-		// has changed since ISK creation or the ISK is possibly stolen and
-		// sent from a different visitor.
-		if($ISKProperties[$this->sessionField[$this->af]] !== $this->sessionField[$this->av]) {
-			
-			// Set error to show the visitor is not valid
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
-			return $this->Response("");
-		}
-			
-		// Check if the visitor details (client, remote address, remote host) of
-		// the current visitor match the visitor details stored in the session
-		// ISK store for the received ISK.  If they don't match the visitor is
-		// different to the one that created the ISK.
-		if($ISKProperties[$this->visitorDetailsField[$this->af]] !== $this->visitorDetailsField[$this->av]) {
-			
-			// Set error to show the visitor is not valid
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
-			return $this->Response("");
-		}
-						
-		//**** Successful authentication ****
-		
-		// Create a new Authorisation Token to be supplied to the visitor to use on the
-		// first asynchronous transaction.
-		$ASKObj = $this->initialise_ASK();
-		$this->ASKField[$this->av] = $ASKObj['ASK'];
-		$ASKProperties = $ASKObj['ASKProperties'];
-
-		// Create a new database Authorisation record.
-		$ASKResult = $this->create_ASK_Record();
-		if(isset($ASKResult['error'])) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332");
-			return $this->Response("");
-			// Database problem set error and return
-		}
-
-		// Create a record in the session ASK store for the new ASK and properties.
-		$_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]] = $ASKProperties;
-		
-		// Set headers to send Authorisation token and status code.
-		$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "000");
-		return $this->Response("");
-
-	}
-
-	private function set_headers(string $authType, string $token, string $code) {
-		$this->setCode($code);
-		header($authType.": ".$token);
-		header("Status-Code: ".$this->returnCode);
-	}
-
-	private function set_Init_Cookies(string $cookieTokenName, string $initToken, string $code) {
-		$this->setCode($code);
-		// Set Init Cookie
-		setcookie($cookieTokenName, $initToken, [
-    		'expires'  => time() + 3600, // Expires in 1 hour
-    		'path'     => '/',           // Available across the entire domain
-    		'secure'   => true,          // Only send over HTTPS (set to false for local HTTP testing)
-    		'httponly' => true,          // Blocks JavaScript from accessing it via document.cookie
-    		'samesite' => 'Lax'          // Protects against CSRF attacks
-		]);
-	}
-
-	private function unset_Init_Cookies(string $cookieTokenName) {
-		unset($_COOKIE[$cookieTokenName]);
-		setcookie($cookieTokenName, '', [
-			'expires'  => time() - 3600, // Expires in 1 hour
-    		'path'     => '/',           // Available across the entire domain
-    		'secure'   => true,          // Only send over HTTPS (set to false for local HTTP testing)
-    		'httponly' => true,          // Blocks JavaScript from accessing it via document.cookie
-    		'samesite' => 'Lax'          // Protects against CSRF attacks
-		]);
-	}
-
-	private function initialise_ASK() : array {
-		
-		$this->dateCreatedField[$this->av] = $this->get_Index_Date();
-		$this->expiryDateTimeField[$this->av] = $this->get_Index_Date();
-		$this->authorisationTokenField[$this->av] = $this->get_Random_Token();
-		
-		$ASKProperties = array($this->ISKField[$this->af]=>$this->ISKField[$this->av],
-							$this->sessionField[$this->af]=>$this->sessionField[$this->av],
-							$this->visitorDetailsField[$this->af]=>$this->visitorDetailsField[$this->av],
-							$this->pageField[$this->af]=>$this->pageField[$this->av],
-							$this->initialisationTokenField[$this->af]=>$this->initialisationTokenField[$this->av],
-							$this->authorisationTokenField[$this->af]=>$this->authorisationTokenField[$this->av],
-							$this->dateCreatedField[$this->af]=>$this->dateCreatedField[$this->av],
-							$this->expiryDateTimeField[$this->af]=>$this->expiryDateTimeField[$this->av]);
-
-		$ASK = bin2hex(random_bytes(32));
-		return array("ASK"=>$ASK, "ASKProperties"=>$ASKProperties);
-	}
-
-	private function initialise_ASK_Store() {
-		if(!isset($_SESSION[$this->ASKStoreName])) {
-			$_SESSION[$this->ASKStoreName] = array();
-		}
-		
-	}
-
-	private function create_ASK_Record() : array {
-		
-		$params = array(0,
-						$this->ISKPagesDBIDField[$this->av],
-						$this->ASKField[$this->av],
-						$this->dateCreatedField[$this->av],
-						$this->expiryDateTimeField[$this->av]);
-		
-		$binds = "iisss";
-		
-		$sql = "INSERT INTO ISKASKs (id, ".
-									$this->ISKPagesDBIDField[$this->af].", ".
-									$this->ASKField[$this->af].", ".
-									$this->dateCreatedField[$this->af].", ".
-									$this->expiryDateTimeField[$this->af].
-									") Values (?,?,?,?,?)";
-
-		$resultObj = $this->run_Mysqli_Query($sql, $params, $binds);
-		return $resultObj;
-
-	}
-
-
-	//
-	public function Authenticate(string $APIName) {
-		
-		$authenticated = false;
-		$this->ASKField[$this->av] = $_SERVER['HTTP_X_AUTH_TOKEN'] ?? '';
-		$this->visitorDetailsField[$this->av] = $this->get_Visitor_Vars();
-		
-		// Get the id for the API being accessed from the database record for the API.
-		$APIObj = $this->get_API_DBID($APIName);
-		
-		if(isset($APIObj['error'])) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "332");
-			return $authenticated;
-		}
-
-		$this->APIDBIDField[$this->av] = $APIObj['result'][0]['id'];
-
-		if(empty($this->ASKField[$this->av])) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "225");
-			//No ASK received.
-			return $authenticated;
-		}
-		
-		$ASKProperties = $_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]] ?? false;
-		
-		if($ASKProperties == false) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
-			//The sent ASK can't be found in the session store.  Either doesn't match sender or sender already used ASK.
-			return $authenticated;
-		}
-
-		$this->ISKField[$this->av] = $ASKProperties[$this->ISKField[$this->af]];
-		$ISKProperties = $_SESSION[$this->ISKStoreName][$this->ISKField[$this->av]];
-		$this->pageField[$this->av] = $ASKProperties[$this->pageField[$this->af]];
-		$this->initialisationTokenField[$this->av] = $ISKProperties[$this->initialisationTokenField[$this->af]];
-		$this->pageDBIDField[$this->av] = $ISKProperties[$this->pageDBIDField[$this->af]];
-				
-		if($ASKProperties[$this->sessionField[$this->af]] !== $this->sessionField[$this->av]) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
-			//The current sessionID does not match the sessionID used to create the ASK that was received.
-			//ASK fake or stolen.
-			return $authenticated;
-		}
-			
-		if($ASKProperties[$this->visitorDetailsField[$this->af]] !== $this->visitorDetailsField[$this->av]) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "215");
-			//The requester of this sessions visitor details do not match the visitor details used
-			//to create the ASK received.  The user sending the ASK isn't the same as the visitor
-			//that created the ASK.
-			return $authenticated;
-		}
-		
-		$pagePermitted = $this->check_Page_API_Access();
-
-		if(!$pagePermitted) {
-			$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "221");
-			//The ISK doesn't have permission to access the API resource.
-			return $authenticated;
-		}
-							
-		//The ISK has permission to access the API resource.
-		//**** Successful authentication ****
-		
-		// Unset the received ASK from the session ASK store
-		// to be disgarded as the ASK has been authenticated 
-		// and used for this transaction.
-		unset($_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]]);
-		
-		// Create a new ASK to be sent to the visitor for the
-		// next asynchronous transaction.
-		$ASKObj = $this->initialise_ASK();
-		$this->ASKField[$this->av] = $ASKObj['ASK'];
-		$newASKProperties = $ASKObj['ASKProperties'];
-		
-		// Create new database record for Ask
-		$resultObj = $this->create_ASK_Record();
-
-		if(isset($resultObj['error'])) {
-			$this->setCode("234");
-			//The database connection failed.
-		}
-
-		// Create a record in the session ASK store for the new ASK and properties.
-		$_SESSION[$this->ASKStoreName][$this->ASKField[$this->av]] = $newASKProperties;
-
-		$authenticated = true;
-		$this->set_headers('X-Auth-Token', $this->ASKField[$this->av], "000");
-
-		return $authenticated;
-	}
-
-	public function Response($DATA_TO_SEND) : string {
-		$returnObj = $this->construct_Return_Object();
-		$returnObj->DATA->TYPE = gettype($DATA_TO_SEND);
-		$returnObj->DATA->VALUE = $DATA_TO_SEND;
-		return json_encode($returnObj);
-	}
-
-	public function setCode(string $CODE) {
-		$this->returnCode = $CODE;
-	}
-	
-	private function construct_Return_Object() {
-		$returnObj = (object) array("DATA"=> (object) array("TYPE"=>"Null", "VALUE"=>null));
-		return $returnObj;
-	}
-	
-	public function Query(string $METHOD) : string {
-		if($METHOD == "GET" OR $METHOD == "") {
-			return $_REQUEST['q'];
-		}
-		elseif($METHOD == "POST") {
-			return $_POST['q'];
-		}
-		return "";
-	}
-	
-	private function sanitise_Return_Data($DATA) {
-		if(gettype($DATA) == "object") {
-			$DATA = json_encode($DATA);
-		}
-		return $DATA;
-	}
-	
-	private function get_Index_Date() : string {
-		$dObj = new dateTime();
-		$newDateTime = $dObj->format("Y%m%d#H^i^s");
-		return $newDateTime;
-	}
-	
-	private function index_Date_To_MYSQL(string $indexDate) : string {
-		$dateMYSQL = str_replace("^", ":", str_replace("#", " ", str_replace("%", "-", $indexDate)));
-		return $dateMYSQL;
-	}
-	
-	private function get_Random_Token() : int {
-		return mt_rand(1000000, 2000000);
-	}
-	
-	private function get_Visitor_Vars() {
-		$visitorDetails = "";
-		$visitorDetails .= (isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : "No Details");
-		$visitorDetails .= (isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : "No Details");
-		$visitorDetails .= (isset($_SERVER['REMOTE_HOST']) ? $_SERVER['REMOTE_HOST'] : "No Details");
-		return $visitorDetails;
 	}
 
 	private function check_Page_API_Access() {
@@ -533,6 +565,7 @@ class AJAXManagerServer {
 		return $resultObj;
 	}
 
+	// ########## Database access and query methods. ##########
 	private function get_Query_Type(string $sql) : array {
 		
 		$handlers = [
