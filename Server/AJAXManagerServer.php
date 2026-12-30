@@ -71,7 +71,7 @@ class AJAXManagerServer {
 		
 	}
 	
-	// Intialise error message stack.
+	// Intialise error message stack.      s
 	private function initialiseStackTrace() {
 		$this->stackTrace = array();
 		$this->stackTrace[0] = array();
