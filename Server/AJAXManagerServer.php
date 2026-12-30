@@ -26,8 +26,8 @@ class AJAXManagerServer {
 	private string $af;
 	private string $av;
 	private string $returnCode;
-	private int $iskTTLSeconds = 3600; // 1 hour
-	private int $askTTLSeconds = 1800; // 30 minutes
+	private int $iskTTLSeconds = 1440; // 24 minutes same as session expiration
+	private int $askTTLSeconds = 1440; // 24 minutes same as session expiration
 	
 	// Class constructor.
 	public function __construct(
